@@ -1,7 +1,11 @@
 // Same localStorage shape as the previous gids, so a list already on the tablet stays.
 // { state: { saved: string[], answers: Record<string, string> }, version: 0 }
+// Text size and the English-name switch live in a separate key.
 
-export const STORE_KEY = "paarden-gids";
+import { product } from "./product.js";
+import { normalizeTextSize } from "./shell.js";
+
+export const STORE_KEY = product.favourites.storageKey;
 export const COMPARE_KEY = "paarden-gids-vergelijk";
 export const PREF_KEY = "paarden-gids-voorkeur";
 
@@ -34,19 +38,41 @@ export function createStore(storage = memoryStorage()) {
   }
 
   function writeGuide(next) {
-    storage.setItem(STORE_KEY, JSON.stringify({ state: { saved: next.saved, answers: next.answers }, version: 0 }));
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({ state: { saved: next.saved, answers: next.answers }, version: product.favourites.version }),
+    );
+  }
+
+  function readPref() {
+    const pref = readRaw(PREF_KEY) ?? {};
+    return {
+      englishNames: typeof pref.englishNames === "boolean" ? pref.englishNames : product.englishNames.defaultOn,
+      textSize: normalizeTextSize(pref.textSize),
+    };
+  }
+
+  function writePref(pref) {
+    storage.setItem(
+      PREF_KEY,
+      JSON.stringify({
+        englishNames: Boolean(pref.englishNames),
+        textSize: normalizeTextSize(pref.textSize),
+      }),
+    );
   }
 
   return {
     read() {
       const guide = readGuide();
       const compare = readRaw(COMPARE_KEY);
-      const pref = readRaw(PREF_KEY);
+      const pref = readPref();
       return {
         saved: guide.saved,
         answers: guide.answers,
-        compare: Array.isArray(compare) ? compare.filter((item) => typeof item === "string").slice(0, 2) : [],
-        englishNames: Boolean(pref?.englishNames),
+        compare: Array.isArray(compare) ? compare.filter((item) => typeof item === "string").slice(0, product.compareMax) : [],
+        englishNames: pref.englishNames,
+        textSize: pref.textSize,
       };
     },
     toggleSaved(slug) {
@@ -66,13 +92,20 @@ export function createStore(storage = memoryStorage()) {
       return {};
     },
     setCompare(slugs) {
-      const compare = slugs.filter((item) => typeof item === "string").slice(0, 2);
+      const compare = slugs.filter((item) => typeof item === "string").slice(0, product.compareMax);
       storage.setItem(COMPARE_KEY, JSON.stringify(compare));
       return compare;
     },
     setEnglishNames(englishNames) {
-      storage.setItem(PREF_KEY, JSON.stringify({ englishNames: Boolean(englishNames) }));
+      const pref = readPref();
+      writePref({ ...pref, englishNames: Boolean(englishNames) });
       return Boolean(englishNames);
+    },
+    setTextSize(size) {
+      const pref = readPref();
+      const textSize = normalizeTextSize(size);
+      writePref({ ...pref, textSize });
+      return textSize;
     },
   };
 }

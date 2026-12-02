@@ -1,5 +1,20 @@
 import { firstUnanswered, parseFilters, toggleCompare } from "./src/logic.js";
-import { pageTitle, renderGids, renderNav, renderPage } from "./src/render.js";
+import { product } from "./src/product.js";
+import { esc, pageTitle, renderGids, renderNav, renderPage, shellStatus } from "./src/render.js";
+import {
+  VIDEO_PATH,
+  bootMessage,
+  compareFullNotice,
+  moveIndex,
+  needsNetwork,
+  normalizeTextSize,
+  offlineBanner,
+  photoMessage,
+  photosFail,
+  savedStatus,
+  shellCopy,
+  textSizeStatus,
+} from "./src/shell.js";
 import { createStore } from "./src/store.js";
 
 const store = createStore(localStorage);
@@ -14,16 +29,21 @@ const state = {
   answers: {},
   compare: [],
   englishNames: false,
+  textSize: "gewoon",
   gaitId: "stap",
   gaitStep: 0,
   bodyId: "oog",
   videoOn: false,
   quizIndex: 0,
   notice: "",
+  online: true,
+  videoCached: false,
+  reduceMotion: false,
 };
 
 const main = document.querySelector("#inhoud");
 const dialog = document.querySelector("#gids");
+const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function normalize(pathname) {
   if (pathname.length > 1 && pathname.endsWith("/")) return pathname.slice(0, -1);
@@ -36,27 +56,82 @@ function readLocation() {
 }
 
 function errorHtml() {
+  const online = navigator.onLine;
   return `<div class="empty">
-    <h1>De gids kon niet openen.</h1>
-    <p>Probeer opnieuw. Lukt het niet, dan stond ze nog niet op deze tablet.</p>
-    <button type="button" class="btn btn-moss" data-action="retry">Opnieuw proberen</button>
+    <h1>${esc(shellCopy.bootTitle)}</h1>
+    <p>${esc(online ? shellCopy.bootOnline : shellCopy.bootOffline)}</p>
+    <p>${esc(shellCopy.bootNext)}</p>
+    <button type="button" class="btn btn-moss" data-action="retry">${esc(shellCopy.retry)}</button>
   </div>`;
 }
 
-function paint({ scroll = "keep", focusKey = null } = {}) {
+function pageFailHtml() {
+  return `<div class="empty">
+    <h1>${esc(shellCopy.pageFailTitle)}</h1>
+    <p>${esc(shellCopy.pageFail)}</p>
+    <p><a class="text-link" href="/">${esc(shellCopy.toStart)}</a></p>
+    <button type="button" class="btn btn-line" data-action="retry">${esc(shellCopy.retry)}</button>
+  </div>`;
+}
+
+function say(message, { urgent = false } = {}) {
+  const node = document.querySelector(urgent ? "#alarm" : "#zeg");
+  if (!node || !message || node.dataset.current === message) return;
+  node.dataset.current = message;
+  if (!urgent) {
+    node.textContent = message;
+    return;
+  }
+  node.textContent = "";
+  window.setTimeout(() => {
+    if (node.dataset.current === message) node.textContent = message;
+  }, 40);
+}
+
+function applyTextSize(size) {
+  const next = normalizeTextSize(size);
+  state.textSize = next;
+  document.documentElement.dataset.text = next;
+  for (const button of document.querySelectorAll("[data-action='text-size']")) {
+    const on = button.dataset.size === next;
+    button.setAttribute("aria-checked", on ? "true" : "false");
+    button.tabIndex = on ? 0 : -1;
+  }
+  return next;
+}
+
+function paint({ scroll = "keep", focusKey = null, status = null } = {}) {
   const active = document.activeElement;
   const key = focusKey || active?.dataset?.focusKey || active?.id || "";
   const caret = active && typeof active.selectionStart === "number" ? active.selectionStart : null;
-  document.title = state.site ? pageTitle(state) : "Alles over paarden";
-  if (state.bootError) main.innerHTML = errorHtml();
-  else if (state.site) main.innerHTML = renderPage(state);
+  document.body.dataset.page = state.path || "/";
+  try {
+    document.title = pageTitle(state);
+    if (state.bootError || !state.site) main.innerHTML = errorHtml();
+    else main.innerHTML = renderPage(state);
+  } catch {
+    main.innerHTML = pageFailHtml();
+    say(`${shellCopy.pageFailTitle} ${shellCopy.pageFail}`, { urgent: true });
+    return;
+  }
   const nav = document.querySelector("#tabbar");
   if (nav) nav.innerHTML = state.site ? renderNav(state.path, state.saved.length) : "";
   const gidsButton = document.querySelector("#gids-open");
-  if (gidsButton) gidsButton.setAttribute("aria-expanded", dialog.open ? "true" : "false");
+  if (gidsButton) {
+    gidsButton.disabled = !state.site;
+    gidsButton.setAttribute("aria-expanded", dialog.open ? "true" : "false");
+  }
+  const alarm = document.querySelector("#alarm");
+  if (alarm && !state.bootError) {
+    alarm.textContent = "";
+    delete alarm.dataset.current;
+  }
+  if (state.bootError) say(bootMessage(navigator.onLine), { urgent: true });
+  else say(status ?? shellStatus(state));
 
   if (scroll === "top") {
     window.scrollTo(0, 0);
+    main.scrollTop = 0;
     main.focus({ preventScroll: true });
     return;
   }
@@ -82,10 +157,13 @@ function paint({ scroll = "keep", focusKey = null } = {}) {
 }
 
 function go(url, { replace = false } = {}) {
+  window.clearTimeout(filterTimer);
   const next = new URL(url, location.origin);
   history[replace ? "replaceState" : "pushState"]({}, "", `${next.pathname}${next.search}${next.hash}`);
   readLocation();
   state.notice = "";
+  const note = document.querySelector("#link-note");
+  if (note) note.hidden = true;
   paint({ scroll: next.hash ? "hash" : "top" });
 }
 
@@ -93,8 +171,22 @@ function sameBreed(slug) {
   return state.site.breeds.some((breed) => breed.slug === slug);
 }
 
+function breedName(slug) {
+  return state.site?.breeds.find((breed) => breed.slug === slug)?.name ?? "Dit ras";
+}
+
 function handleAction(el) {
   const action = el.dataset.action;
+  if (action === "text-size") {
+    const next = store.setTextSize(el.dataset.size);
+    applyTextSize(next);
+    if (!state.site && !state.bootError) {
+      say(textSizeStatus(next));
+      return;
+    }
+    paint({ scroll: "keep", focusKey: `text-${next}`, status: textSizeStatus(next) });
+    return;
+  }
   if (action === "retry") {
     location.reload();
     return;
@@ -122,15 +214,24 @@ function handleAction(el) {
     return;
   }
   if (action === "save") {
+    const was = state.saved.includes(el.dataset.slug);
     state.saved = store.toggleSaved(el.dataset.slug);
-    paint();
+    paint({ scroll: "keep", status: savedStatus(breedName(el.dataset.slug), !was) });
     return;
   }
   if (action === "compare") {
-    const result = toggleCompare(state.compare, el.dataset.slug, 2);
+    const result = toggleCompare(state.compare, el.dataset.slug, product.compareMax);
     state.compare = store.setCompare(result.list);
-    state.notice = result.rejected ? "Je kunt er twee vergelijken. Haal er eerst één weg." : "";
+    state.notice = result.rejected ? compareFullNotice(product.compareMax) : "";
     paint();
+    return;
+  }
+  if (action === "update-app") {
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.getRegistration().then((reg) => {
+      const worker = reg?.waiting || reg?.installing;
+      worker?.postMessage({ type: "skip-waiting" });
+    }).catch(() => {});
     return;
   }
   if (action === "map") {
@@ -159,8 +260,17 @@ function handleAction(el) {
     return;
   }
   if (action === "play-video") {
-    state.videoOn = navigator.onLine ? true : "offline";
-    paint({ focusKey: state.videoOn === true ? "" : "play-video" });
+    if (navigator.onLine || state.videoCached) {
+      state.videoOn = true;
+      paint({
+        focusKey: "hero-video",
+        status: state.reduceMotion ? shellCopy.videoReady : shellCopy.videoName,
+      });
+    } else {
+      state.videoOn = "offline";
+      state.online = false;
+      paint({ focusKey: "play-video", status: shellCopy.videoOffline });
+    }
     return;
   }
   if (action === "close-video") {
@@ -196,9 +306,53 @@ function query(filters) {
   return text ? `?${text}` : "";
 }
 
-function syncNet() {
+function applyBanner() {
   const banner = document.querySelector("#offline");
-  if (banner) banner.hidden = navigator.onLine;
+  if (!banner) return;
+  banner.textContent = offlineBanner(state.videoCached);
+  banner.hidden = state.online;
+  if (state.online) {
+    const note = document.querySelector("#link-note");
+    if (note) note.hidden = true;
+  }
+}
+
+function showLinkNote(message) {
+  const note = document.querySelector("#link-note");
+  if (note) {
+    note.textContent = message;
+    note.hidden = false;
+  }
+  say(message, { urgent: true });
+}
+
+function showUpdate() {
+  const bar = document.querySelector("#update");
+  if (!bar || !bar.hidden) return;
+  bar.hidden = false;
+  say(shellCopy.updateReady);
+}
+
+async function refreshVideoCache() {
+  if (!("caches" in window)) return;
+  try {
+    state.videoCached = Boolean(await caches.match(VIDEO_PATH));
+  } catch {
+    state.videoCached = false;
+  }
+  applyBanner();
+}
+
+function syncNet() {
+  const online = navigator.onLine;
+  const changed = state.online !== online;
+  state.online = online;
+  applyBanner();
+  if (!changed) return;
+  if (!online && state.videoOn === true && !state.videoCached) state.videoOn = "offline";
+  const status = online ? shellCopy.onlineAgain : offlineBanner(state.videoCached);
+  if (state.site && !state.bootError) paint({ scroll: "keep", status });
+  else if (!online) say(status);
 }
 
 document.addEventListener("click", (event) => {
@@ -209,11 +363,46 @@ document.addEventListener("click", (event) => {
     return;
   }
   const link = event.target.closest("a[href]");
-  if (!link || link.origin !== location.origin) return;
+  if (!link) return;
+  if (needsNetwork(link.href, location.origin)) {
+    if (!navigator.onLine) {
+      event.preventDefault();
+      const message = link.pathname.endsWith(".mp4") ? shellCopy.videoFileOffline : shellCopy.linkOffline;
+      showLinkNote(message);
+    }
+    return;
+  }
+  if (link.origin !== location.origin) return;
   if (link.target === "_blank" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   if (dialog.open) dialog.close();
   go(`${link.pathname}${link.search}${link.hash}`);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) return;
+  if (event.key === "Escape" && state.videoOn === true && !dialog.open) {
+    event.preventDefault();
+    state.videoOn = false;
+    paint({ focusKey: "play-video" });
+    return;
+  }
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName)) return;
+  const group = target.closest("[data-keys]");
+  if (!group) return;
+  const current = target.closest("button, a[href]");
+  if (!current || !group.contains(current)) return;
+  const stops = [...group.querySelectorAll("button, a[href]")];
+  const index = stops.indexOf(current);
+  if (index < 0) return;
+  const nextIndex = moveIndex(index, stops.length, event.key);
+  if (nextIndex == null) return;
+  event.preventDefault();
+  const next = stops[nextIndex];
+  if (group.dataset.keys === "tab") next.click();
+  next.focus();
 });
 
 document.addEventListener("submit", (event) => {
@@ -224,13 +413,18 @@ document.addEventListener("submit", (event) => {
   go(`/rassen${query({ ...emptyFilters, q })}`);
 });
 
+let filterTimer = 0;
 document.addEventListener("input", (event) => {
   if (event.target.id !== "filter-zoek") return;
-  const filters = { ...state.filters, q: event.target.value, ras: "" };
-  history.replaceState({}, "", `/rassen${query(filters)}`);
-  readLocation();
-  state.notice = "";
-  paint();
+  const value = event.target.value;
+  window.clearTimeout(filterTimer);
+  filterTimer = window.setTimeout(() => {
+    const filters = { ...state.filters, q: value, ras: "" };
+    history.replaceState({}, "", `/rassen${query(filters)}`);
+    readLocation();
+    state.notice = "";
+    paint();
+  }, 140);
 });
 
 document.addEventListener("change", (event) => {
@@ -242,32 +436,110 @@ document.addEventListener("change", (event) => {
   }
   if (el.dataset.action === "compare-slot") {
     const slot = Number(el.dataset.slot);
-    const next = [state.compare[0] ?? "", state.compare[1] ?? ""];
+    const max = product.compareMax;
+    const next = Array.from({ length: max }, (_, index) => state.compare[index] ?? "");
     next[slot] = el.value;
-    if (next[0] && next[0] === next[1]) next[1] = "";
+    if (max === 2) {
+      if (next[0] && next[0] === next[1]) next[1] = "";
+    } else {
+      for (let index = 0; index < next.length; index += 1) {
+        if (index !== slot && next[index] && next[index] === next[slot]) next[index] = "";
+      }
+    }
     state.compare = store.setCompare(next.filter((slug) => slug && sameBreed(slug)));
     state.notice = "";
     paint();
   }
 });
 
+const photoNotes = [];
+let photoTimer = 0;
+function queuePhoto(message) {
+  photoNotes.push(message);
+  window.clearTimeout(photoTimer);
+  photoTimer = window.setTimeout(() => {
+    const items = photoNotes.splice(0, photoNotes.length);
+    const summary = photosFail(items.length, navigator.onLine);
+    say(summary || items[0] || "");
+  }, 60);
+}
+
 document.addEventListener(
   "error",
   (event) => {
+    const video = event.target;
+    if (video instanceof HTMLVideoElement) {
+      if (video.dataset.broken === "1") return;
+      video.dataset.broken = "1";
+      const message = navigator.onLine ? shellCopy.videoMissing : shellCopy.videoFileOffline;
+      const note = document.createElement("p");
+      note.className = "notice";
+      note.textContent = message;
+      video.insertAdjacentElement("afterend", note);
+      say(message, { urgent: true });
+      return;
+    }
     const img = event.target;
     if (!(img instanceof HTMLImageElement) || img.dataset.broken === "1") return;
-    const note = document.createElement("p");
-    note.className = "photo-fallback";
-    note.textContent = img.alt || "Foto";
-    img.replaceWith(note);
+    img.dataset.broken = "1";
+    const src = img.getAttribute("src") || "";
+    const alt = img.alt || "";
+    const frame = img.closest(".photo-frame, .photo-plain");
+    const frameClass = frame ? frame.className : "";
+    const host = frame || img;
+    const box = document.createElement("div");
+    box.className = "photo-fallback";
+    const title = document.createElement("strong");
+    title.textContent = shellCopy.photoTitle;
+    const text = document.createElement("p");
+    text.textContent = photoMessage(alt, navigator.onLine);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-line";
+    button.textContent = shellCopy.photoRetry;
+    button.addEventListener("click", () => {
+      const fresh = document.createElement("img");
+      fresh.alt = alt;
+      fresh.decoding = "async";
+      fresh.loading = "eager";
+      const width = img.getAttribute("width");
+      const height = img.getAttribute("height");
+      if (width) fresh.setAttribute("width", width);
+      if (height) fresh.setAttribute("height", height);
+      const retrySrc = navigator.onLine && src
+        ? `${src}${src.includes("?") ? "&" : "?"}opnieuw=${Date.now()}`
+        : src;
+      if (frameClass) {
+        const wrap = document.createElement("div");
+        wrap.className = frameClass;
+        wrap.append(fresh);
+        box.replaceWith(wrap);
+      } else box.replaceWith(fresh);
+      fresh.src = retrySrc;
+    });
+    box.append(title, text, button);
+    host.replaceWith(box);
+    queuePhoto(text.textContent);
   },
   true,
 );
+
+document.addEventListener("focusin", (event) => {
+  const el = event.target;
+  if (!(el instanceof HTMLElement)) return;
+  const chip = el.closest(".chips .chip, .chips a, .chips button, .atlas .place");
+  if (!chip) return;
+  const scroller = chip.closest(".chips, .filters, .results, .atlas");
+  if (!scroller) return;
+  const reduce = state.reduceMotion;
+  chip.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce ? "auto" : "auto" });
+});
 
 document.querySelector("#gids-open").addEventListener("click", () => {
   if (!state.site) return;
   dialog.showModal();
   document.querySelector("#gids-open").setAttribute("aria-expanded", "true");
+  document.querySelector("#gids-sluit")?.focus();
 });
 
 dialog.addEventListener("click", (event) => {
@@ -279,6 +551,7 @@ dialog.addEventListener("close", () => {
 });
 
 window.addEventListener("popstate", () => {
+  window.clearTimeout(filterTimer);
   readLocation();
   state.notice = "";
   paint({ scroll: location.hash ? "hash" : "top" });
@@ -286,10 +559,17 @@ window.addEventListener("popstate", () => {
 
 window.addEventListener("online", syncNet);
 window.addEventListener("offline", syncNet);
+motionQuery.addEventListener?.("change", () => {
+  state.reduceMotion = motionQuery.matches;
+  if (state.site) paint({ scroll: "keep" });
+});
 
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 async function boot() {
+  state.online = navigator.onLine;
+  state.reduceMotion = motionQuery.matches;
+  applyTextSize(store.read().textSize);
   try {
     const response = await fetch("/content/site.json");
     if (!response.ok) throw new Error(String(response.status));
@@ -299,6 +579,8 @@ async function boot() {
     state.answers = stored.answers;
     state.compare = stored.compare.filter((slug) => sameBreed(slug));
     state.englishNames = stored.englishNames;
+    state.textSize = stored.textSize;
+    applyTextSize(state.textSize);
     state.gaitId = state.site.gaits[0]?.id ?? "stap";
     state.bodyId = state.site.body[0]?.id ?? "oog";
     state.quizIndex = firstUnanswered(state.site.quiz, state.answers);
@@ -307,11 +589,50 @@ async function boot() {
     state.bootError = true;
   }
   readLocation();
+  await refreshVideoCache();
+  applyBanner();
   paint({ scroll: location.hash ? "hash" : "none" });
-  syncNet();
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
-  }
+  if (!state.online) say(offlineBanner(state.videoCached));
+  if ("serviceWorker" in navigator) watchUpdates();
+}
+
+function watchUpdates() {
+  let hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController) {
+      hadController = true;
+      return;
+    }
+    location.reload();
+  });
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    if (event.data?.type === "video-cached") {
+      state.videoCached = true;
+      applyBanner();
+      return;
+    }
+    if (event.data?.type === "update-ready") {
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (reg?.waiting && navigator.serviceWorker.controller) showUpdate();
+      }).catch(() => {});
+    }
+  });
+  navigator.serviceWorker.register("/sw.js", { type: "module" }).then((reg) => {
+    const arm = (worker) => {
+      if (!worker) return;
+      worker.addEventListener("statechange", () => {
+        if (worker.state !== "installed") return;
+        if (navigator.serviceWorker.controller) showUpdate();
+        else worker.postMessage({ type: "skip-waiting" });
+      });
+    };
+    arm(reg.installing);
+    reg.addEventListener("updatefound", () => arm(reg.installing));
+    if (reg.waiting && navigator.serviceWorker.controller) showUpdate();
+    else if (reg.waiting) reg.waiting.postMessage({ type: "skip-waiting" });
+    reg.update().catch(() => {});
+    return refreshVideoCache();
+  }).catch(() => {});
 }
 
 boot();
