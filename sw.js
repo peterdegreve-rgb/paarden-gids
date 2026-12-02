@@ -1,9 +1,11 @@
-// Offline shell for the tablet. Text, fonts, photos and the one meadow
-// recording are cached. Any other video stays on the network.
+// Offline shell for the tablet. Text, fonts and main photos are cached.
+// A new cache waits until the child taps to open it.
+// The one meadow recording can be cached. Any other video stays on the network.
 
-import { VIDEO_PATH, byteRange } from "./src/shell.js";
+import { product } from "./src/product.js";
+import { VIDEO_PATH, byteRange, mainPhotoUrls, shellCopy } from "./src/shell.js";
 
-const CACHE = "paarden-gids-shell-v3";
+const CACHE = "paarden-gids-shell-v4";
 const SHELL = [
   "/",
   "/index.html",
@@ -14,6 +16,7 @@ const SHELL = [
   "/src/copy.js",
   "/src/render.js",
   "/src/shell.js",
+  "/src/product.js",
   "/content/site.json",
   "/favicon.svg",
   "/manifest.webmanifest",
@@ -29,9 +32,16 @@ const SHELL = [
 let videoBytes = null;
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()),
-  );
+  event.waitUntil((async () => {
+    await precacheShell();
+    await precachePhotos();
+    const clients = await self.clients.matchAll({ includeUncontrolled: true });
+    for (const client of clients) client.postMessage({ type: "update-ready" });
+  })());
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "skip-waiting") self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -40,41 +50,41 @@ self.addEventListener("activate", (event) => {
       const keys = await caches.keys();
       await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
       await self.clients.claim();
-      await cachePhotos();
+      await precachePhotos();
       await cacheVideo();
     })(),
   );
 });
 
-async function cachePhotos() {
+async function precacheShell() {
   const cache = await caches.open(CACHE);
-  let site;
+  await Promise.all(SHELL.map(async (url) => {
+    const fresh = await fetch(url, { cache: "reload" });
+    if (!fresh.ok) throw new Error(url);
+    await cache.put(url, fresh);
+  }));
+}
+
+async function precachePhotos() {
+  const cache = await caches.open(CACHE);
+  let value;
   try {
     const response = await cache.match("/content/site.json");
-    site = await response.json();
+    value = await response.json();
   } catch {
     return;
   }
-  const urls = new Set(["/horses/weide.jpg", "/horses/lichaam.jpg"]);
-  const walk = (value) => {
-    if (typeof value === "string" && value.startsWith("/horses/") && value.endsWith(".jpg")) urls.add(value);
-    else if (value && typeof value === "object") Object.values(value).forEach(walk);
-  };
-  walk(site);
-  for (const breed of site.breeds ?? []) urls.add(`/horses/${breed.slug}.jpg`);
-  await Promise.all(
-    [...urls].map(async (url) => {
-      if (url.endsWith(".mp4")) return;
-      try {
-        const hit = await cache.match(url);
-        if (hit) return;
-        const fresh = await fetch(url);
-        if (fresh.ok) await cache.put(url, fresh);
-      } catch {
-        /* a missing photo should not block the rest */
-      }
-    }),
-  );
+  const urls = mainPhotoUrls(value);
+  await Promise.all(urls.map(async (url) => {
+    if (url.endsWith(".mp4")) return;
+    try {
+      if (await cache.match(url)) return;
+      const fresh = await fetch(url, { cache: "reload" });
+      if (fresh.ok) await cache.put(url, fresh);
+    } catch {
+      /* a missing photo should not block the rest */
+    }
+  }));
 }
 
 async function tellVideo() {
@@ -116,7 +126,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (request.mode === "navigate") {
-    event.respondWith(networkFirstPage(request));
+    event.respondWith(shellPage(request));
     return;
   }
   event.respondWith(cacheFirst(request));
@@ -128,7 +138,7 @@ function offlineDocument() {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Alles over paarden</title>
+  <title>${product.homeTitle}</title>
   <style>
     body { margin: 0; background: #f3eee4; color: #1c1915; font: 18px/1.55 "Segoe UI", sans-serif; }
     main { max-width: 38rem; margin: 0 auto; padding: 2.2rem 1.2rem 3rem; }
@@ -140,9 +150,9 @@ function offlineDocument() {
 <body>
   <main>
     <p>Naslagwerk</p>
-    <h1>Alles over paarden</h1>
-    <p>Je bent offline, en deze tablet heeft de gids nog niet bewaard. Ga online en open de gids één keer. Daarna blijven de tekst en de foto's hier staan. De korte opname niet: die heeft altijd internet nodig.</p>
-    <p><button type="button" onclick="location.reload()">Opnieuw proberen</button></p>
+    <h1>${product.homeTitle}</h1>
+    <p>${shellCopy.swOffline}</p>
+    <p><button type="button" onclick="location.reload()">${shellCopy.retry}</button></p>
   </main>
 </body>
 </html>`;
@@ -210,15 +220,15 @@ async function rangedVideo(request) {
   });
 }
 
-async function networkFirstPage(request) {
+async function shellPage(request) {
   const cache = await caches.open(CACHE);
+  const cached = (await cache.match("/index.html")) || (await cache.match("/"));
+  if (cached) return cached;
   try {
     const fresh = await fetch(request);
     if (fresh.ok) await cache.put("/index.html", fresh.clone());
     return fresh;
   } catch {
-    const cached = (await cache.match("/index.html")) || (await cache.match("/"));
-    if (cached) return cached;
     return offlineDocument();
   }
 }

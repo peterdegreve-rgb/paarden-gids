@@ -155,6 +155,18 @@ button { cursor: pointer; }
   color: var(--ink);
   box-shadow: inset 4px 0 0 var(--moss);
 }
+.update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem 1rem;
+}
+.update p { margin: 0; flex: 1 1 18rem; }
+.update .btn { flex: none; }
+.update[hidden],
+.link-note[hidden] { display: none !important; }
+.link-note { margin: 0; border-radius: 0; }
 
 main {
   width: min(76rem, calc(100% - 1.5rem));
@@ -227,7 +239,8 @@ input[type="search"], .slot select {
   padding: 0.65rem 0.9rem;
 }
 .search-row input { flex: 1 1 16rem; }
-.slot { display: flex; flex-direction: column; gap: 0.35rem; flex: 1 1 16rem; font-weight: 600; }
+.slot { display: flex; flex-direction: column; gap: 0.35rem; flex: 1 1 16rem; font-weight: 600; font-size: 1.05rem; }
+.slot select { font-size: 1.05rem; }
 .switch { display: flex; align-items: center; gap: 0.7rem; min-height: var(--tap); margin-top: 0.8rem; }
 .switch input { width: 1.4rem; height: 1.4rem; accent-color: var(--moss); }
 
@@ -257,7 +270,8 @@ input[type="search"], .slot select {
 .card-title h2 { font-size: 1.55rem; }
 .size, .summary { color: var(--muted); }
 .summary { margin: 0.2rem 0 0.4rem; }
-.card-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.4rem 0.8rem 0.8rem; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; padding: 0.55rem 0.8rem 0.9rem; }
+.card-actions .btn { flex: 1 1 9.5rem; }
 .featured-one { max-width: 28rem; margin-top: 0.8rem; }
 .photo-frame, .photo-plain { background: var(--hay); }
 .photo-frame { aspect-ratio: 3 / 2; overflow: hidden; }
@@ -654,6 +668,10 @@ dialog::backdrop { background: rgba(28, 25, 21, 0.45); }
 }
 .empty p { margin: 0.4rem 0 0; }
 .empty p:first-child { margin-top: 0; }
+.compare-page .empty,
+.saved-page .empty { padding: 1.35rem 1.25rem 1.45rem; }
+.empty-go { margin-top: 0.85rem; min-width: 12rem; text-align: center; }
+.cmp-hint { margin: 0.35rem 0 0.8rem; color: var(--muted); }
 .recover {
   list-style: none;
   display: flex;
@@ -767,7 +785,14 @@ dialog::backdrop { background: rgba(28, 25, 21, 0.45); }
   }
 }
 
+@media (orientation: landscape) and (min-width: 960px) {
+  body[data-page="/favorieten"] .cards { grid-template-columns: 1fr 1fr 1fr; }
+  body[data-page="/vergelijk"] .slots { flex-wrap: nowrap; }
+  .cmp-hint { display: none; }
+}
 @media (orientation: portrait) and (min-width: 700px) {
+  body[data-page="/favorieten"] .cards { grid-template-columns: 1fr 1fr; }
+  body[data-page="/vergelijk"] .slot { flex: 1 1 14rem; }
   main { width: min(48rem, calc(100% - 2.4rem)); }
   .page-head { margin-bottom: 1.3rem; }
   .cmp th, .cmp td { padding: 0.9rem 0.85rem; }
@@ -843,7 +868,7 @@ dialog::backdrop { background: rgba(28, 25, 21, 0.45); }
     font-size: 12pt;
     line-height: 1.45;
   }
-  body::before, .skip, .top, .offline, .tabbar, dialog, .type-size,
+  body::before, .skip, .top, .offline, .update, .link-note, .cmp-hint, .tabbar, dialog, .type-size,
   #zeg, #alarm, .open-q, .tablet-tip, .card-actions, .filters, .search-row,
   .switch, .slots, .count-row, .video-btn, .hero-video, video, .video-close,
   .guide-hits, .chips, .back, .also, .notice, .btn, .place, .hotspot, .atlas,

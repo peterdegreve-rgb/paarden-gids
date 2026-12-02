@@ -17,14 +17,18 @@ import {
   bootMessage,
   byteRange,
   compareLabel,
+  mainPhotoUrls,
   moveIndex,
+  needsNetwork,
   offlineBanner,
   photoMessage,
   photosFail,
   rasWord,
   saveLabel,
+  savedOnDeviceLine,
   shellCopy,
 } from "../src/shell.js";
+import { product } from "../src/product.js";
 import { createStore } from "../src/store.js";
 import site from "../content/site.json" with { type: "json" };
 
@@ -340,13 +344,79 @@ test("the meadow recording is cached, and no other video is added", async () => 
   assert.match(sw, /VIDEO_PATH/);
   assert.match(sw, /Content-Range/);
   assert.match(sw, /endsWith\("\.mp4"\)/);
-  assert.match(sw, /paarden-gids-shell-v3/);
-  assert.match(sw, /nog niet bewaard/);
+  assert.match(sw, /paarden-gids-shell-v4/);
+  assert.match(sw, /shellCopy\.swOffline/);
+  assert.match(shellCopy.swOffline, /nog niet bewaard/);
+  assert.match(sw, /skip-waiting/);
+  assert.match(sw, /mainPhotoUrls/);
   assert.match(sw, /src\/shell\.js/);
+  assert.match(sw, /src\/product\.js/);
   assert.match(app, /type:\s*"module"/);
   assert.deepEqual(byteRange(1000, "bytes=0-99"), { start: 0, end: 99, total: 1000 });
   assert.deepEqual(byteRange(1000, "bytes=0-"), { start: 0, end: 999, total: 1000 });
   assert.deepEqual(byteRange(1000, "bytes=-100"), { start: 900, end: 999, total: 1000 });
   assert.equal(byteRange(1000, "bytes=1000-"), null);
   assert.equal(byteRange(1000, "notes"), null);
+  assert.equal(needsNetwork("https://example.com/film", "https://tablet.local"), true);
+  assert.equal(needsNetwork("https://tablet.local/horses/weide.mp4", "https://tablet.local"), false);
+  assert.equal(needsNetwork("https://tablet.local/horses/ander.mp4", "https://tablet.local"), true);
+  assert.equal(needsNetwork("https://tablet.local/rassen", "https://tablet.local"), false);
+  assert.equal(needsNetwork("mailto:fien@example.com", "https://tablet.local"), false);
+  const urls = mainPhotoUrls(site);
+  assert.ok(urls.includes("/horses/fjord.jpg"));
+  assert.ok(urls.includes("/horses/weide.jpg"));
+  assert.ok(urls.includes("/horses/lichaam.jpg"));
+  assert.equal(urls.every((url) => url.endsWith(".jpg")), true);
+  assert.equal(new Set(urls).size, urls.length);
+});
+
+test("questions 6 to 10 stay in one config until someone answers them", async () => {
+  assert.equal(product.homeShortName, "Paarden");
+  assert.equal(product.homeTitle, "Alles over paarden");
+  assert.equal(product.compareMax, 2);
+  assert.deepEqual(product.mainNav.map((item) => item.label), ["Start", "Rassen", "Kaart", "Vergelijk", "Bewaard"]);
+  assert.deepEqual(product.mainNav.map((item) => item.href), ["/", "/rassen", "/kaart", "/vergelijk", "/favorieten"]);
+  assert.equal(product.englishNames.list, "switch");
+  assert.equal(product.englishNames.detail, "always");
+  assert.equal(product.englishNames.compare, "always");
+  assert.equal(product.englishNames.defaultOn, false);
+  assert.equal(product.englishNames.switchLabel, "Toon de Engelse naam");
+  assert.equal(product.favourites.scope, "device");
+  assert.equal(product.favourites.storageKey, "paarden-gids");
+  assert.equal(product.favourites.version, 0);
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const manifest = JSON.parse(await readFile(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
+  const css = await readFile(new URL("../app.css", import.meta.url), "utf8");
+  assert.match(html, new RegExp(`<title>${product.homeTitle}</title>`));
+  assert.match(html, new RegExp(`apple-mobile-web-app-title" content="${product.homeShortName}"`));
+  assert.equal(manifest.name, product.homeTitle);
+  assert.equal(manifest.short_name, product.homeShortName);
+  assert.match(css, new RegExp(`content: "${product.homeTitle}"`));
+  assert.match(html, new RegExp(shellCopy.updateReady.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.match(html, new RegExp(shellCopy.updateButton.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.match(html, /id="update"/);
+  assert.match(html, /id="link-note"/);
+  assert.match(html, /data-action="update-app"/);
+});
+
+test("compare and saved pages keep a large next step", () => {
+  const compareEmpty = renderPage(state({ path: "/vergelijk" }));
+  assert.match(compareEmpty, /empty-go/);
+  assert.match(compareEmpty, /Kies twee rassen/);
+  assert.match(compareEmpty, /cmp-hint/);
+  const one = renderPage(state({ path: "/vergelijk", compare: ["fjord"] }));
+  assert.match(one, /empty-go/);
+  assert.match(one, /Kies nog een tweede ras/);
+  const two = renderPage(state({ path: "/vergelijk", compare: ["fjord", "haflinger"] }));
+  assert.match(two, /cmp-hint/);
+  assert.equal((two.match(/data-slot="/g) ?? []).length, 2);
+  const saved = renderPage(state({ path: "/favorieten" }));
+  assert.match(saved, /empty-go/);
+  assert.match(saved, /Nog niets bewaard/);
+  const filled = renderPage(state({ path: "/favorieten", saved: ["fjord", "haflinger"] }));
+  assert.equal(savedOnDeviceLine(2), "2 rassen op deze tablet.");
+  assert.match(filled, /2 rassen op deze tablet/);
+  assert.equal(filled.includes("empty-go"), false);
+  assert.match(filled, /Bewaar/);
+  assert.match(filled, /Vergelijk/);
 });

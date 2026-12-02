@@ -1,9 +1,12 @@
 import { firstUnanswered, parseFilters, toggleCompare } from "./src/logic.js";
+import { product } from "./src/product.js";
 import { esc, pageTitle, renderGids, renderNav, renderPage, shellStatus } from "./src/render.js";
 import {
   VIDEO_PATH,
   bootMessage,
+  compareFullNotice,
   moveIndex,
+  needsNetwork,
   normalizeTextSize,
   offlineBanner,
   photoMessage,
@@ -103,7 +106,7 @@ function paint({ scroll = "keep", focusKey = null, status = null } = {}) {
   const caret = active && typeof active.selectionStart === "number" ? active.selectionStart : null;
   document.body.dataset.page = state.path || "/";
   try {
-    document.title = state.site ? pageTitle(state) : "Alles over paarden";
+    document.title = pageTitle(state);
     if (state.bootError || !state.site) main.innerHTML = errorHtml();
     else main.innerHTML = renderPage(state);
   } catch {
@@ -159,6 +162,8 @@ function go(url, { replace = false } = {}) {
   history[replace ? "replaceState" : "pushState"]({}, "", `${next.pathname}${next.search}${next.hash}`);
   readLocation();
   state.notice = "";
+  const note = document.querySelector("#link-note");
+  if (note) note.hidden = true;
   paint({ scroll: next.hash ? "hash" : "top" });
 }
 
@@ -215,10 +220,18 @@ function handleAction(el) {
     return;
   }
   if (action === "compare") {
-    const result = toggleCompare(state.compare, el.dataset.slug, 2);
+    const result = toggleCompare(state.compare, el.dataset.slug, product.compareMax);
     state.compare = store.setCompare(result.list);
-    state.notice = result.rejected ? "Je kunt er twee vergelijken. Haal er eerst één weg." : "";
+    state.notice = result.rejected ? compareFullNotice(product.compareMax) : "";
     paint();
+    return;
+  }
+  if (action === "update-app") {
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.getRegistration().then((reg) => {
+      const worker = reg?.waiting || reg?.installing;
+      worker?.postMessage({ type: "skip-waiting" });
+    }).catch(() => {});
     return;
   }
   if (action === "map") {
@@ -298,6 +311,26 @@ function applyBanner() {
   if (!banner) return;
   banner.textContent = offlineBanner(state.videoCached);
   banner.hidden = state.online;
+  if (state.online) {
+    const note = document.querySelector("#link-note");
+    if (note) note.hidden = true;
+  }
+}
+
+function showLinkNote(message) {
+  const note = document.querySelector("#link-note");
+  if (note) {
+    note.textContent = message;
+    note.hidden = false;
+  }
+  say(message, { urgent: true });
+}
+
+function showUpdate() {
+  const bar = document.querySelector("#update");
+  if (!bar || !bar.hidden) return;
+  bar.hidden = false;
+  say(shellCopy.updateReady);
 }
 
 async function refreshVideoCache() {
@@ -330,7 +363,16 @@ document.addEventListener("click", (event) => {
     return;
   }
   const link = event.target.closest("a[href]");
-  if (!link || link.origin !== location.origin) return;
+  if (!link) return;
+  if (needsNetwork(link.href, location.origin)) {
+    if (!navigator.onLine) {
+      event.preventDefault();
+      const message = link.pathname.endsWith(".mp4") ? shellCopy.videoFileOffline : shellCopy.linkOffline;
+      showLinkNote(message);
+    }
+    return;
+  }
+  if (link.origin !== location.origin) return;
   if (link.target === "_blank" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   if (dialog.open) dialog.close();
@@ -394,9 +436,16 @@ document.addEventListener("change", (event) => {
   }
   if (el.dataset.action === "compare-slot") {
     const slot = Number(el.dataset.slot);
-    const next = [state.compare[0] ?? "", state.compare[1] ?? ""];
+    const max = product.compareMax;
+    const next = Array.from({ length: max }, (_, index) => state.compare[index] ?? "");
     next[slot] = el.value;
-    if (next[0] && next[0] === next[1]) next[1] = "";
+    if (max === 2) {
+      if (next[0] && next[0] === next[1]) next[1] = "";
+    } else {
+      for (let index = 0; index < next.length; index += 1) {
+        if (index !== slot && next[index] && next[index] === next[slot]) next[index] = "";
+      }
+    }
     state.compare = store.setCompare(next.filter((slug) => slug && sameBreed(slug)));
     state.notice = "";
     paint();
@@ -418,6 +467,18 @@ function queuePhoto(message) {
 document.addEventListener(
   "error",
   (event) => {
+    const video = event.target;
+    if (video instanceof HTMLVideoElement) {
+      if (video.dataset.broken === "1") return;
+      video.dataset.broken = "1";
+      const message = navigator.onLine ? shellCopy.videoMissing : shellCopy.videoFileOffline;
+      const note = document.createElement("p");
+      note.className = "notice";
+      note.textContent = message;
+      video.insertAdjacentElement("afterend", note);
+      say(message, { urgent: true });
+      return;
+    }
     const img = event.target;
     if (!(img instanceof HTMLImageElement) || img.dataset.broken === "1") return;
     img.dataset.broken = "1";
@@ -532,14 +593,46 @@ async function boot() {
   applyBanner();
   paint({ scroll: location.hash ? "hash" : "none" });
   if (!state.online) say(offlineBanner(state.videoCached));
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.addEventListener("message", (event) => {
-      if (event.data?.type !== "video-cached") return;
+  if ("serviceWorker" in navigator) watchUpdates();
+}
+
+function watchUpdates() {
+  let hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController) {
+      hadController = true;
+      return;
+    }
+    location.reload();
+  });
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    if (event.data?.type === "video-cached") {
       state.videoCached = true;
       applyBanner();
-    });
-    navigator.serviceWorker.register("/sw.js", { type: "module" }).then(() => refreshVideoCache()).catch(() => {});
-  }
+      return;
+    }
+    if (event.data?.type === "update-ready") {
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (reg?.waiting && navigator.serviceWorker.controller) showUpdate();
+      }).catch(() => {});
+    }
+  });
+  navigator.serviceWorker.register("/sw.js", { type: "module" }).then((reg) => {
+    const arm = (worker) => {
+      if (!worker) return;
+      worker.addEventListener("statechange", () => {
+        if (worker.state !== "installed") return;
+        if (navigator.serviceWorker.controller) showUpdate();
+        else worker.postMessage({ type: "skip-waiting" });
+      });
+    };
+    arm(reg.installing);
+    reg.addEventListener("updatefound", () => arm(reg.installing));
+    if (reg.waiting && navigator.serviceWorker.controller) showUpdate();
+    else if (reg.waiting) reg.waiting.postMessage({ type: "skip-waiting" });
+    reg.update().catch(() => {});
+    return refreshVideoCache();
+  }).catch(() => {});
 }
 
 boot();

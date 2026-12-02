@@ -1,6 +1,8 @@
 // shell: true — tablet chrome sentences, not published gids text.
 // Strings in src/copy.js stay as they are.
 
+import { compareWord, product } from "./product.js";
+
 export const TEXT_SIZES = ["klein", "gewoon", "groot"];
 export const VIDEO_PATH = "/horses/weide.mp4";
 
@@ -41,6 +43,12 @@ export const shellCopy = {
   noscript: "De gids heeft JavaScript nodig. Zet het aan op deze tablet en open de pagina opnieuw.",
   swOffline:
     "Je bent offline, en deze tablet heeft de gids nog niet bewaard. Ga online en open de gids één keer. Daarna blijven de tekst en de foto's hier staan. De korte opname niet: die heeft altijd internet nodig.",
+  updateReady: "Er is een nieuwere gids. Tik om hem te openen. Je bewaarde rassen blijven op deze tablet.",
+  updateButton: "Open de nieuwere gids",
+  linkOffline: "Die link heeft internet nodig. Op deze tablet kun je de gids wel verder lezen.",
+  videoFileOffline: "Die opname heeft internet nodig. De tekst en de foto's op deze tablet blijven.",
+  videoMissing: "De opname kwam niet door. De foto en de tekst blijven staan.",
+  compareHint: "Schuif zijwaarts als de tabel niet op het scherm past.",
 };
 
 export function normalizeTextSize(value) {
@@ -95,6 +103,75 @@ export function savedStatus(name, on) {
 
 export function offlineBanner(videoCached) {
   return videoCached ? shellCopy.offlineBannerSaved : shellCopy.offlineBanner;
+}
+
+export function compareVan(max = product.compareMax) {
+  return `van ${compareWord(max)}`;
+}
+
+export function compareIntro(max = product.compareMax) {
+  if (max === 2) {
+    return {
+      kicker: "Vergelijk",
+      title: "Twee rassen naast elkaar",
+      lede: "Kies twee rassen. Je ziet de feiten naast elkaar. De gids zegt niet welk paard beter is.",
+    };
+  }
+  const word = compareWord(max);
+  const titled = word.charAt(0).toUpperCase() + word.slice(1);
+  return {
+    kicker: "Vergelijk",
+    title: `${titled} rassen naast elkaar`,
+    lede: `Kies ${word} rassen. Je ziet de feiten naast elkaar. De gids zegt niet welk paard beter is.`,
+  };
+}
+
+export function compareEmptyLead(count, max = product.compareMax) {
+  const n = Number(count) || 0;
+  if (max === 2) return n === 1 ? shellCopy.emptyCompareOne : shellCopy.emptyCompareNone;
+  if (n <= 0) return `Kies ${compareWord(max)} rassen. Op elke kaart staat ook een knop Vergelijk.`;
+  return "Kies nog een ras.";
+}
+
+export function compareFullNotice(max = product.compareMax) {
+  if (max === 2) return "Je kunt er twee vergelijken. Haal er eerst één weg.";
+  return `Je kunt er ${compareWord(max)} vergelijken. Haal er eerst één weg.`;
+}
+
+export function savedOnDeviceLine(count) {
+  const n = Number(count) || 0;
+  const place = product.favourites.scope === "device" ? "op deze tablet" : "in de lijst";
+  return `${n} ${rasWord(n)} ${place}.`;
+}
+
+export function needsNetwork(href, base) {
+  let url;
+  let here;
+  try {
+    here = new URL(base);
+    url = new URL(href, here);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+  if (url.origin !== here.origin) return true;
+  return url.pathname.endsWith(".mp4") && url.pathname !== VIDEO_PATH;
+}
+
+export function mainPhotoUrls(value) {
+  const urls = new Set(["/horses/weide.jpg", "/horses/lichaam.jpg"]);
+  const walk = (item) => {
+    if (typeof item === "string" && item.startsWith("/horses/") && item.endsWith(".jpg") && !item.includes("..")) urls.add(item);
+    else if (Array.isArray(item)) item.forEach(walk);
+    else if (item && typeof item === "object") Object.values(item).forEach(walk);
+  };
+  walk(value);
+  for (const breed of value?.breeds ?? []) {
+    if (breed && typeof breed.slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(breed.slug)) {
+      urls.add(`/horses/${breed.slug}.jpg`);
+    }
+  }
+  return [...urls];
 }
 
 // Byte range for the cached meadow recording. A video element asks for slices.

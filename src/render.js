@@ -7,11 +7,16 @@ import {
   searchGuide,
   slugId,
 } from "./logic.js";
+import { product, showCompareEnglish, showDetailEnglish, showListEnglish } from "./product.js";
 import {
   bootMessage,
+  compareEmptyLead,
+  compareIntro,
   compareLabel,
+  compareVan,
   rasWord,
   saveLabel,
+  savedOnDeviceLine,
   shellCopy,
 } from "./shell.js";
 
@@ -59,7 +64,7 @@ function compareButton(breed, compare) {
 
 function breedCard(breed, state, { actions = true } = {}) {
   const href = `/rassen${filtersToQuery({ ...state.filters, ras: breed.slug })}`;
-  const english = state.englishNames && breed.english ? `<p class="en" lang="en">${esc(breed.english)}</p>` : "";
+  const english = showListEnglish(state.englishNames) && breed.english ? `<p class="en" lang="en">${esc(breed.english)}</p>` : "";
   const nameId = `naam-${breed.slug}`;
   const sizeId = `maat-${breed.slug}`;
   return `<article class="card">
@@ -135,10 +140,14 @@ function rassenPage(state) {
           <input id="filter-zoek" type="search" enterkeyhint="search" autocomplete="off" value="${esc(filters.q)}" placeholder="${esc(copy.rassen.searchPlaceholder)}" aria-controls="ras-lijst" aria-describedby="ras-count">
         </div>
         ${groups}
-        <label class="switch">
+        ${
+          product.englishNames.list === "switch"
+            ? `<label class="switch">
           <input id="english-toggle" data-focus-key="english-toggle" type="checkbox" data-action="english" ${state.englishNames ? "checked" : ""}>
-          <span>Toon de Engelse naam</span>
-        </label>
+          <span>${esc(product.englishNames.switchLabel)}</span>
+        </label>`
+            : ""
+        }
       </div>
       <div class="results${found.length ? "" : " results-empty"}" id="ras-lijst">
         <div class="count-row">
@@ -154,7 +163,7 @@ function rassenPage(state) {
 }
 
 function detailPage(state, breed) {
-  const english = breed.english ? `<p class="en" lang="en">${esc(breed.english)}</p>` : "";
+  const english = showDetailEnglish() && breed.english ? `<p class="en" lang="en">${esc(breed.english)}</p>` : "";
   const stats = copy.rassen.fields
     .map(
       ([label, key]) => `<div><dt>${esc(label)}</dt><dd>${esc(breed[key])}</dd></div>`,
@@ -214,7 +223,7 @@ function homePage(state) {
         <ul class="tiles">
           <li><a href="/rassen"><span>Rassen</span><small>Kijk en vergelijk</small></a></li>
           <li><a href="/kaart"><span>Kaart</span><small>Kies een streek</small></a></li>
-          <li><a href="/vergelijk"><span>Vergelijk</span><small>Twee rassen naast elkaar</small></a></li>
+          <li><a href="/vergelijk"><span>Vergelijk</span><small>${esc(compareIntro().title)}</small></a></li>
           <li><a href="/favorieten"><span>Bewaard</span><small>${state.saved.length ? `${state.saved.length} op dit toestel` : "Je lijst"}</small></a></li>
         </ul>
       </div>
@@ -282,18 +291,26 @@ function landOf(breed) {
   return lands.join(", ") || breed.origin;
 }
 
+function breedNames(list) {
+  if (list.length === 2) return `${list[0].name} en ${list[1].name}`;
+  if (list.length <= 1) return list[0]?.name ?? "";
+  return `${list.slice(0, -1).map((item) => item.name).join(", ")} en ${list.at(-1).name}`;
+}
+
 function comparePage(state) {
+  const max = product.compareMax;
+  const intro = compareIntro(max);
   const breeds = filterBreeds(state.site.breeds, emptyFilters(), state.site.regionOrder);
   const chosen = state.compare
     .map((slug) => state.site.breeds.find((breed) => breed.slug === slug))
     .filter(Boolean)
-    .slice(0, 2);
+    .slice(0, max);
   const options = (slot) => {
     const current = chosen[slot]?.slug ?? "";
     const items = breeds
       .map((breed) => `<option value="${esc(breed.slug)}" ${breed.slug === current ? "selected" : ""}>${esc(breed.name)}</option>`)
       .join("");
-    return `<label class="slot">Ras ${slot + 1}<span class="sr-only"> van twee</span>
+    return `<label class="slot">Ras ${slot + 1}<span class="sr-only"> ${esc(compareVan(max))}</span>
       <select data-action="compare-slot" data-slot="${slot}" data-focus-key="slot-${slot}">
         <option value="" ${current ? "" : "selected"}>Kies een ras</option>
         ${items}
@@ -301,13 +318,15 @@ function comparePage(state) {
     </label>`;
   };
   let body;
-  if (chosen.length < 2) {
-    body = `<div class="empty"><p>${esc(chosen.length === 1 ? shellCopy.emptyCompareOne : shellCopy.emptyCompareNone)}</p><p>${esc(shellCopy.emptyCompareNext)}</p><p><a class="text-link" href="/rassen">Naar de rassen</a></p></div>`;
+  if (chosen.length < max) {
+    body = `<div class="empty"><p>${esc(compareEmptyLead(chosen.length, max))}</p><p>${esc(shellCopy.emptyCompareNext)}</p><p><a class="btn btn-moss empty-go" href="/rassen">${esc(copy.savedPage.toBreeds)}</a></p></div>`;
   } else {
     const rows = [
       ["Foto", (breed) => photo(`/horses/${breed.slug}.jpg`, breed.imageAlt)],
       ["Naam", (breed) => `<a class="text-link" href="/rassen?ras=${esc(breed.slug)}">${esc(breed.name)}</a>`],
-      ["Engelse naam", (breed) => (breed.english ? `<span lang="en">${esc(breed.english)}</span>` : "—")],
+      ...(showCompareEnglish()
+        ? [["Engelse naam", (breed) => (breed.english ? `<span lang="en">${esc(breed.english)}</span>` : "—")]]
+        : []),
       ["Herkomst", (breed) => esc(breed.origin)],
       ["Streek", (breed) => esc(breed.regions.join(", "))],
       ["Schofthoogte", (breed) => esc(breed.height)],
@@ -318,8 +337,9 @@ function comparePage(state) {
       ["Grootte", (breed) => esc(state.site.sizeLabels[breed.size] ?? breed.size)],
       ["Behang", (breed) => esc(breed.feather ?? copy.heavy.emptyFeather)],
     ];
-    body = `<div class="cmp-scroll" tabindex="0" role="region" aria-label="${esc(chosen[0].name)} en ${esc(chosen[1].name)}"><table class="cmp">
-      <caption class="sr-only print-show">${esc(chosen[0].name)} en ${esc(chosen[1].name)}</caption>
+    const names = breedNames(chosen);
+    body = `<div class="cmp-scroll" tabindex="0" role="region" aria-label="${esc(names)}"><table class="cmp">
+      <caption class="sr-only print-show">${esc(names)}</caption>
       <thead><tr><th scope="col"><span class="sr-only print-inline">Onderwerp</span></th>${chosen.map((breed) => `<th scope="col">${esc(breed.name)}</th>`).join("")}</tr></thead>
       <tbody>${rows
         .map(
@@ -348,22 +368,24 @@ function comparePage(state) {
           .join("")}</tbody>
       </table></div>
     </section>`;
-  return `${header("Vergelijk", "Twee rassen naast elkaar", "Kies twee rassen. Je ziet de feiten naast elkaar. De gids zegt niet welk paard beter is.")}
+  return `<div class="compare-page">${header(intro.kicker, intro.title, intro.lede)}
     <aside class="open-q"><p><strong>Nog te vragen aan Noa.</strong> Nu passen er twee rassen naast elkaar. Wil je er soms drie?</p></aside>
     ${state.notice ? `<p class="notice" role="status">${esc(state.notice)}</p>` : ""}
-    <div class="slots">${options(0)}${options(1)}</div>
+    <div class="slots">${Array.from({ length: max }, (_, slot) => options(slot)).join("")}</div>
     ${body}
-    ${heavyTable}`;
+    <p class="cmp-hint">${esc(shellCopy.compareHint)}</p>
+    ${heavyTable}</div>`;
 }
 
 function savedPage(state) {
   const breeds = state.saved
     .map((slug) => state.site.breeds.find((breed) => breed.slug === slug))
     .filter(Boolean);
+  const count = breeds.length ? `<p class="count-row" id="bewaard-count">${esc(savedOnDeviceLine(breeds.length))}</p>` : "";
   const body = breeds.length
     ? `<ul class="cards">${breeds.map((breed) => `<li>${breedCard(breed, state)}</li>`).join("")}</ul>`
-    : `<div class="empty"><p>${esc(copy.savedPage.empty)}</p><p>${esc(shellCopy.emptySavedNext)}</p><p><a class="text-link" href="/rassen">${esc(copy.savedPage.toBreeds)}</a></p></div>`;
-  return `${header(copy.savedPage.kicker, copy.savedPage.title, copy.savedPage.lede)}${body}`;
+    : `<div class="empty"><p>${esc(copy.savedPage.empty)}</p><p>${esc(shellCopy.emptySavedNext)}</p><p><a class="btn btn-moss empty-go" href="/rassen">${esc(copy.savedPage.toBreeds)}</a></p></div>`;
+  return `<div class="saved-page">${header(copy.savedPage.kicker, copy.savedPage.title, copy.savedPage.lede)}${count}${body}</div>`;
 }
 
 function learnPage(state) {
@@ -591,14 +613,8 @@ function quizPage(state) {
 }
 
 function missingPage() {
-  const links = [
-    ["/", "Start"],
-    ["/rassen", "Rassen"],
-    ["/kaart", "Kaart"],
-    ["/vergelijk", "Vergelijk"],
-    ["/favorieten", "Bewaard"],
-  ]
-    .map(([href, label]) => `<li><a href="${href}">${label}</a></li>`)
+  const links = product.mainNav
+    .map(({ href, label }) => `<li><a href="${href}">${esc(label)}</a></li>`)
     .join("");
   return `${header("", "Deze bladzijde staat niet in de gids.", "Kies iets in het menu hieronder, of ga terug naar de start.")}
     <ul class="recover">${links}</ul>`;
@@ -648,11 +664,12 @@ export function renderPage(state) {
 }
 
 export function pageTitle(state) {
-  if (!state.site) return "Alles over paarden";
-  if (state.path === "/") return "Alles over paarden";
+  const home = product.homeTitle;
+  if (!state.site) return home;
+  if (state.path === "/") return home;
   if (state.path === "/rassen" && state.filters.ras) {
     const breed = state.site.breeds.find((item) => item.slug === state.filters.ras);
-    return breed ? `${breed.name} — Alles over paarden` : "Rassen — Alles over paarden";
+    return breed ? `${breed.name} — ${home}` : `Rassen — ${home}`;
   }
   const names = {
     "/rassen": "Rassen",
@@ -673,7 +690,7 @@ export function pageTitle(state) {
     "/woorden": "Woordenlijst",
     "/check": "Check",
   };
-  return `${names[state.path] ?? "Gids"} — Alles over paarden`;
+  return `${names[state.path] ?? "Gids"} — ${product.homeTitle}`;
 }
 
 export function shellStatus(state) {
@@ -701,15 +718,14 @@ export function shellStatus(state) {
     return `${state.filters.streek}, ${count} ${rasWord(count)}.`;
   }
   if (state.path === "/vergelijk") {
+    const max = product.compareMax;
     const chosen = (state.compare ?? [])
       .map((slug) => state.site.breeds.find((breed) => breed.slug === slug))
       .filter(Boolean)
-      .slice(0, 2);
-    if (chosen.length < 2) {
-      const lead = chosen.length === 1 ? shellCopy.emptyCompareOne : shellCopy.emptyCompareNone;
-      return `${lead} ${shellCopy.emptyCompareNext}`;
-    }
-    return `${chosen[0].name} en ${chosen[1].name}.`;
+      .slice(0, max);
+    if (chosen.length < max) return `${compareEmptyLead(chosen.length, max)} ${shellCopy.emptyCompareNext}`;
+    if (chosen.length === 2) return `${chosen[0].name} en ${chosen[1].name}.`;
+    return `${chosen.map((breed) => breed.name).join(", ")}.`;
   }
   if (state.path === "/gangen") {
     const gait = state.site.gaits.find((item) => item.id === state.gaitId) ?? state.site.gaits[0];
@@ -734,13 +750,13 @@ export function shellStatus(state) {
   return title;
 }
 
-const tabs = [
-  ["/", "Start", houseIcon()],
-  ["/rassen", "Rassen", booksIcon()],
-  ["/kaart", "Kaart", mapIcon()],
-  ["/vergelijk", "Vergelijk", columnsIcon()],
-  ["/favorieten", "Bewaard", bookmarkIcon()],
-];
+const tabIcons = {
+  "/": houseIcon,
+  "/rassen": booksIcon,
+  "/kaart": mapIcon,
+  "/vergelijk": columnsIcon,
+  "/favorieten": bookmarkIcon,
+};
 
 function icon(paths) {
   return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths}</svg>`;
@@ -762,11 +778,12 @@ function bookmarkIcon() {
 }
 
 export function renderNav(path, savedCount) {
-  return tabs
-    .map(([href, label, svg]) => {
+  return product.mainNav
+    .map(({ href, label }) => {
+      const svg = (tabIcons[href] ?? houseIcon)();
       const on = href === "/rassen" ? path === "/rassen" : path === href;
       const extra = href === "/favorieten" && savedCount ? `<span class="badge" aria-hidden="true">${savedCount}</span>` : "";
-      const name = href === "/favorieten" && savedCount ? `Bewaard, ${savedCount} ${rasWord(savedCount)}` : label;
+      const name = href === "/favorieten" && savedCount ? `${label}, ${savedCount} ${rasWord(savedCount)}` : label;
       const labelAttr = name === label ? "" : ` aria-label="${esc(name)}"`;
       return `<a href="${href}" class="${on ? "tab tab-on" : "tab"}" ${on ? 'aria-current="page"' : ""}${labelAttr}>${svg}<span>${esc(label)}</span>${extra}</a>`;
     })
