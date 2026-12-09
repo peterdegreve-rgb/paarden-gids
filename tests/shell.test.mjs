@@ -13,20 +13,24 @@ import {
 } from "../src/logic.js";
 import { esc, renderNav, renderPage, shellStatus } from "../src/render.js";
 import {
+  CACHE_NAME,
   VIDEO_PATH,
   bootMessage,
   byteRange,
   compareLabel,
   mainPhotoUrls,
   moveIndex,
+  nearestHotspot,
   needsNetwork,
   offlineBanner,
   photoMessage,
+  photoSize,
   photosFail,
   rasWord,
   saveLabel,
   savedOnDeviceLine,
   shellCopy,
+  videoRangePlan,
 } from "../src/shell.js";
 import { product } from "../src/product.js";
 import { createStore } from "../src/store.js";
@@ -344,7 +348,13 @@ test("the meadow recording is cached, and no other video is added", async () => 
   assert.match(sw, /VIDEO_PATH/);
   assert.match(sw, /Content-Range/);
   assert.match(sw, /endsWith\("\.mp4"\)/);
-  assert.match(sw, /paarden-gids-shell-v4/);
+  assert.equal(CACHE_NAME, "paarden-gids-shell-v5");
+  assert.match(sw, new RegExp(CACHE_NAME));
+  assert.match(sw, /warm-cache/);
+  assert.match(sw, /keepOlderMedia/);
+  assert.match(sw, /videoRangePlan/);
+  assert.match(sw, /content-encoding/);
+  assert.match(sw, /status: 416/);
   assert.match(sw, /shellCopy\.swOffline/);
   assert.match(shellCopy.swOffline, /nog niet bewaard/);
   assert.match(sw, /skip-waiting/);
@@ -419,4 +429,84 @@ test("compare and saved pages keep a large next step", () => {
   assert.equal(filled.includes("empty-go"), false);
   assert.match(filled, /Bewaar/);
   assert.match(filled, /Vergelijk/);
+});
+
+test("photos keep their real size and the player rejects a bad range", () => {
+  assert.deepEqual(photoSize("/horses/fjord.jpg"), { width: 1728, height: 1152 });
+  assert.deepEqual(photoSize("/horses/weide.jpg"), { width: 1792, height: 1008 });
+  const home = renderPage(state());
+  assert.match(home, /src="\/horses\/weide\.jpg"[^>]*width="1792"/);
+  assert.match(home, /fetchpriority="high"/);
+  const list = renderPage(state({ path: "/rassen" }));
+  assert.match(list, /src="\/horses\/ardenner\.jpg"[^>]*width="1728"[^>]*loading="lazy"/);
+  assert.equal(list.includes('fetchpriority="low"'), false);
+  assert.deepEqual(videoRangePlan(1000, null), { status: 200, start: 0, end: 999, total: 1000 });
+  assert.deepEqual(videoRangePlan(1000, "bytes=0-99"), { status: 206, start: 0, end: 99, total: 1000 });
+  assert.deepEqual(videoRangePlan(1000, "bytes=1000-"), { status: 416, start: 0, end: 0, total: 1000 });
+  assert.equal(videoRangePlan(0, "bytes=0-1").status, 416);
+});
+
+test("overlapping body dots use the nearer point, and the name chip keeps focus", () => {
+  assert.equal(nearestHotspot([{ id: "neus", x: 14, y: 45 }, { id: "mond", x: 15, y: 42 }], 14, 45), "neus");
+  assert.equal(nearestHotspot([{ id: "neus", x: 14, y: 45 }, { id: "mond", x: 15, y: 42 }], 15, 42), "mond");
+  assert.equal(nearestHotspot([], 0, 0), null);
+  const body = renderPage(state({ path: "/lichaam" }));
+  assert.equal((body.match(/data-focus-key="body-oog"/g) ?? []).length, 1);
+  assert.match(body, /data-focus-key="body-chip-oog"/);
+  assert.match(body, /width="3rem"|class="hotspot /);
+});
+
+test("a full tablet keeps the old favourites record", () => {
+  const memory = new Map();
+  let fail = false;
+  const storage = {
+    getItem: (key) => memory.get(key) ?? null,
+    setItem: (key, value) => {
+      if (fail) throw new Error("quota");
+      memory.set(key, value);
+    },
+    removeItem: (key) => memory.delete(key),
+  };
+  const store = createStore(storage);
+  store.toggleSaved("fjord");
+  assert.equal(store.failed(), false);
+  fail = true;
+  assert.deepEqual(store.toggleSaved("haflinger"), ["fjord"]);
+  assert.equal(store.failed(), true);
+  assert.deepEqual(JSON.parse(storage.getItem("paarden-gids")).state.saved, ["fjord"]);
+  assert.deepEqual(store.setCompare(["haflinger"]), []);
+  assert.equal(storage.getItem("paarden-gids-vergelijk"), null);
+  assert.equal(store.setTextSize("groot"), "gewoon");
+  assert.equal(storage.getItem("paarden-gids-voorkeur"), null);
+  fail = false;
+  assert.deepEqual(store.toggleSaved("haflinger"), ["fjord", "haflinger"]);
+  assert.equal(store.failed(), false);
+  assert.deepEqual(JSON.parse(storage.getItem("paarden-gids")), {
+    state: { saved: ["fjord", "haflinger"], answers: {} },
+    version: 0,
+  });
+});
+
+test("tablet shell keeps large targets and shows the swipe line only when needed", async () => {
+  const css = await readFile(new URL("../app.css", import.meta.url), "utf8");
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(css, /input\[type="search"\]/);
+  assert.match(css, /\.type-size button \{[^}]*min-height: var\(--tap\)/);
+  assert.match(css, /\.type-size button \{ min-width: 2\.75rem; min-height: 2\.75rem; \}/);
+  assert.match(css, /\.cards \.photo-frame \{[^}]*height: 7\.5rem/);
+  assert.match(css, /\.chips \{ flex-wrap: wrap; overflow: visible; \}/);
+  assert.match(css, /\.cmp-hint\.is-needed/);
+  assert.match(css, /body\[data-page="\/favorieten"\] \.card-actions \{ flex-wrap: nowrap; \}/);
+  assert.match(css, /\.hotspot-on, \.hotspot:focus-visible \{ z-index: 2; \}/);
+  assert.equal(css.includes("margin-top: 5.5rem"), false);
+  assert.match(html, /modulepreload/);
+  assert.match(html, /content\/site\.json/);
+  assert.match(html, /interactive-widget=resizes-content/);
+  assert.match(html, /aria-label="Nieuwere gids"/);
+  const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  assert.match(app, /nearestHotspot/);
+  assert.match(app, /warm-cache/);
+  assert.match(app, /shellCopy\.saveFailed/);
+  assert.match(app, /shellCopy\.updateMissing/);
+  assert.match(app, /is-needed/);
 });

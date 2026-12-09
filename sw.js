@@ -1,11 +1,13 @@
-// Offline shell for the tablet. Text, fonts and main photos are cached.
-// A new cache waits until the child taps to open it.
+// Offline shell for the tablet. Text and fonts are cached before the photos.
+// A new cache waits until the child taps to open it. The previous cache,
+// including photos already on the tablet, stays until that tap.
 // The one meadow recording can be cached. Any other video stays on the network.
 
 import { product } from "./src/product.js";
-import { VIDEO_PATH, byteRange, mainPhotoUrls, shellCopy } from "./src/shell.js";
+import { CACHE_NAME, VIDEO_PATH, mainPhotoUrls, shellCopy, videoRangePlan } from "./src/shell.js";
 
-const CACHE = "paarden-gids-shell-v4";
+const CACHE = "paarden-gids-shell-v5";
+if (CACHE !== CACHE_NAME) throw new Error("cache-name");
 const SHELL = [
   "/",
   "/index.html",
@@ -29,12 +31,20 @@ const SHELL = [
   "/fonts/source-sans-3-italic.woff2",
 ];
 
-let videoBytes = null;
+const PHOTO_AT_ONCE = 2;
+let videoBlob = null;
+let filling = null;
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
-    await precacheShell();
-    await precachePhotos();
+    try {
+      const cache = await caches.open(CACHE);
+      await putAll(cache, SHELL);
+    } catch (error) {
+      const keys = await caches.keys();
+      if (keys.some((key) => key !== CACHE)) await caches.delete(CACHE);
+      throw error;
+    }
     const clients = await self.clients.matchAll({ includeUncontrolled: true });
     for (const client of clients) client.postMessage({ type: "update-ready" });
   })());
@@ -42,27 +52,44 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("message", (event) => {
   if (event.data?.type === "skip-waiting") self.skipWaiting();
+  if (event.data?.type === "warm-cache") event.waitUntil(fillMedia());
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
+      await keepOlderMedia();
       const keys = await caches.keys();
       await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
       await self.clients.claim();
-      await precachePhotos();
-      await cacheVideo();
+      await fillMedia();
     })(),
   );
 });
 
-async function precacheShell() {
-  const cache = await caches.open(CACHE);
-  await Promise.all(SHELL.map(async (url) => {
+function storedResponse(source, blob) {
+  const headers = new Headers(source.headers);
+  headers.delete("content-encoding");
+  headers.delete("content-length");
+  headers.set("Content-Length", String(blob.size));
+  return new Response(blob, { status: 200, statusText: "OK", headers });
+}
+
+async function putAll(cache, urls) {
+  await Promise.all(urls.map(async (url) => {
     const fresh = await fetch(url, { cache: "reload" });
     if (!fresh.ok) throw new Error(url);
-    await cache.put(url, fresh);
+    const blob = await fresh.blob();
+    await cache.put(url, storedResponse(fresh, blob));
   }));
+}
+
+async function eachLimited(items, limit, fn) {
+  const queue = [...items];
+  const workers = Array.from({ length: Math.min(limit, queue.length) }, async () => {
+    while (queue.length) await fn(queue.shift());
+  });
+  await Promise.all(workers);
 }
 
 async function precachePhotos() {
@@ -74,17 +101,40 @@ async function precachePhotos() {
   } catch {
     return;
   }
-  const urls = mainPhotoUrls(value);
-  await Promise.all(urls.map(async (url) => {
-    if (url.endsWith(".mp4")) return;
+  const urls = mainPhotoUrls(value).filter((url) => !url.endsWith(".mp4"));
+  await eachLimited(urls, PHOTO_AT_ONCE, async (url) => {
     try {
       if (await cache.match(url)) return;
-      const fresh = await fetch(url, { cache: "reload" });
-      if (fresh.ok) await cache.put(url, fresh);
+      const fresh = await fetch(url);
+      if (!fresh.ok) return;
+      const blob = await fresh.blob();
+      if (blob.size < 1000) return;
+      await cache.put(url, storedResponse(fresh, blob));
     } catch {
       /* a missing photo should not block the rest */
     }
-  }));
+  });
+}
+
+async function keepOlderMedia() {
+  const cache = await caches.open(CACHE);
+  const keys = await caches.keys();
+  for (const key of keys) {
+    if (key === CACHE) continue;
+    const old = await caches.open(key);
+    for (const request of await old.keys()) {
+      let path = "";
+      try {
+        path = new URL(request.url).pathname;
+      } catch {
+        continue;
+      }
+      const keep = path === VIDEO_PATH || (path.startsWith("/horses/") && path.endsWith(".jpg"));
+      if (!keep || (await cache.match(path))) continue;
+      const hit = await old.match(request);
+      if (hit) await cache.put(path, hit);
+    }
+  }
 }
 
 async function tellVideo() {
@@ -101,12 +151,27 @@ async function cacheVideo() {
     }
     const fresh = await fetch(VIDEO_PATH);
     if (!fresh.ok) return;
-    await cache.put(VIDEO_PATH, fresh);
-    videoBytes = null;
+    const blob = await fresh.blob();
+    if (blob.size < 1000) return;
+    await cache.put(VIDEO_PATH, storedResponse(fresh, blob));
+    videoBlob = null;
     await tellVideo();
   } catch {
     /* the recording can arrive on the next visit */
   }
+}
+
+function fillMedia() {
+  if (filling) return filling;
+  filling = (async () => {
+    try {
+      await precachePhotos();
+      await cacheVideo();
+    } finally {
+      filling = null;
+    }
+  })();
+  return filling;
 }
 
 self.addEventListener("fetch", (event) => {
@@ -172,52 +237,50 @@ function missing(request) {
   });
 }
 
-async function loadVideoBytes() {
-  if (videoBytes) return videoBytes;
+async function loadVideoBlob() {
+  if (videoBlob) return videoBlob;
   const cache = await caches.open(CACHE);
   let hit = await cache.match(VIDEO_PATH);
   if (!hit) {
     const fresh = await fetch(VIDEO_PATH);
     if (!fresh.ok) return null;
-    await cache.put(VIDEO_PATH, fresh.clone());
-    hit = fresh;
+    const blob = await fresh.blob();
+    await cache.put(VIDEO_PATH, storedResponse(fresh, blob));
+    hit = new Response(blob, { status: 200, headers: { "Content-Type": "video/mp4" } });
     await tellVideo();
+    videoBlob = blob;
+    return videoBlob;
   }
-  videoBytes = await hit.arrayBuffer();
-  return videoBytes;
+  videoBlob = await hit.blob();
+  return videoBlob;
 }
 
 async function rangedVideo(request) {
-  let bytes;
+  let blob;
   try {
-    bytes = await loadVideoBytes();
+    blob = await loadVideoBlob();
   } catch {
-    bytes = null;
+    blob = null;
   }
-  if (!bytes) return new Response("", { status: 504, statusText: "offline", headers: { "Content-Type": "video/mp4" } });
-  const range = request.headers.get("range");
-  const span = range ? byteRange(bytes.byteLength, range) : null;
-  if (!span) {
-    const whole = bytes.slice(0);
-    return new Response(whole, {
-      status: 200,
+  if (!blob) return new Response("", { status: 504, statusText: "offline", headers: { "Content-Type": "video/mp4" } });
+  const plan = videoRangePlan(blob.size, request.headers.get("range"));
+  if (plan.status === 416) {
+    return new Response(null, {
+      status: 416,
       headers: {
         "Content-Type": "video/mp4",
-        "Content-Length": String(whole.byteLength),
-        "Accept-Ranges": "bytes",
+        "Content-Range": `bytes */${blob.size}`,
       },
     });
   }
-  const slice = bytes.slice(span.start, span.end + 1);
-  return new Response(slice, {
-    status: 206,
-    headers: {
-      "Content-Type": "video/mp4",
-      "Content-Length": String(slice.byteLength),
-      "Content-Range": `bytes ${span.start}-${span.end}/${span.total}`,
-      "Accept-Ranges": "bytes",
-    },
-  });
+  const slice = blob.slice(plan.start, plan.end + 1);
+  const headers = {
+    "Content-Type": blob.type || "video/mp4",
+    "Content-Length": String(slice.size),
+    "Accept-Ranges": "bytes",
+  };
+  if (plan.status === 206) headers["Content-Range"] = `bytes ${plan.start}-${plan.end}/${plan.total}`;
+  return new Response(slice, { status: plan.status, headers });
 }
 
 async function shellPage(request) {
@@ -226,7 +289,12 @@ async function shellPage(request) {
   if (cached) return cached;
   try {
     const fresh = await fetch(request);
-    if (fresh.ok) await cache.put("/index.html", fresh.clone());
+    if (fresh.ok) {
+      const blob = await fresh.blob();
+      const stored = storedResponse(fresh, blob);
+      await cache.put("/index.html", stored.clone());
+      return stored;
+    }
     return fresh;
   } catch {
     return offlineDocument();
@@ -239,7 +307,12 @@ async function cacheFirst(request) {
   if (cached) return cached;
   try {
     const fresh = await fetch(request);
-    if (fresh.ok && !new URL(request.url).pathname.endsWith(".mp4")) await cache.put(request, fresh.clone());
+    if (fresh.ok && !new URL(request.url).pathname.endsWith(".mp4")) {
+      const blob = await fresh.blob();
+      const stored = storedResponse(fresh, blob);
+      await cache.put(request, stored.clone());
+      return stored;
+    }
     return fresh;
   } catch {
     return missing(request);

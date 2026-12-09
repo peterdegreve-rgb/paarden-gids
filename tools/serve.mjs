@@ -2,6 +2,7 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { videoRangePlan } from "../src/shell.js";
 
 const root = join(import.meta.dirname, "..");
 const port = Number(process.env.PORT || 4173);
@@ -58,32 +59,43 @@ async function resolve(pathname) {
   }
 }
 
+function cacheControl(path) {
+  const ext = extname(path);
+  if ([".jpg", ".jpeg", ".png", ".svg", ".woff2", ".webp", ".mp4"].includes(ext)) return "public, max-age=604800";
+  return "no-cache";
+}
+
 async function send(req, res, path, type) {
   const info = await stat(path);
   const range = req.headers.range;
   if (range && type.startsWith("video/")) {
-    const match = /bytes=(\d+)-(\d*)/.exec(range);
-    if (!match) {
-      res.writeHead(416);
+    const plan = videoRangePlan(info.size, range);
+    if (plan.status === 416) {
+      res.writeHead(416, { "Content-Range": `bytes */${info.size}`, "Accept-Ranges": "bytes" });
       res.end();
       return;
     }
-    const start = Number(match[1]);
-    const end = match[2] ? Number(match[2]) : info.size - 1;
-    res.writeHead(206, {
+    const status = plan.status === 206 ? 206 : 200;
+    const headers = {
       "Content-Type": type,
-      "Content-Range": `bytes ${start}-${end}/${info.size}`,
       "Accept-Ranges": "bytes",
-      "Content-Length": end - start + 1,
-    });
-    createReadStream(path, { start, end }).pipe(res);
+      "Content-Length": plan.end - plan.start + 1,
+      "Cache-Control": cacheControl(path),
+    };
+    if (status === 206) headers["Content-Range"] = `bytes ${plan.start}-${plan.end}/${plan.total}`;
+    res.writeHead(status, headers);
+    if (req.method === "HEAD") {
+      res.end();
+      return;
+    }
+    createReadStream(path, { start: plan.start, end: plan.end }).pipe(res);
     return;
   }
   res.writeHead(200, {
     "Content-Type": type,
     "Content-Length": info.size,
     "Accept-Ranges": "bytes",
-    "Cache-Control": "no-cache",
+    "Cache-Control": cacheControl(path),
   });
   if (req.method === "HEAD") {
     res.end();

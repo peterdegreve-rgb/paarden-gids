@@ -2,7 +2,7 @@
 <html lang="nl-BE">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Alles over paarden</title>
   <meta name="description" content="Een rustig naslagwerk over paardenrassen, beroepen, legendes, beroemde paarden en verzorging.">
   <meta name="theme-color" content="#f3eee4">
@@ -14,6 +14,8 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icons/icon-180.png">
   <link rel="stylesheet" href="/app.css">
+  <link rel="modulepreload" href="/app.js" crossorigin>
+  <link rel="preload" href="/content/site.json" as="fetch" crossorigin>
   <script>
     try {
       var saved = JSON.parse(localStorage.getItem("paarden-gids-voorkeur") || "null");
@@ -42,7 +44,7 @@
     <button type="button" class="btn btn-line" id="gids-open" aria-haspopup="dialog" aria-controls="gids" aria-expanded="false">In de gids</button>
   </header>
   <p id="offline" class="offline" hidden>Je bent offline. De tekst en de foto's op deze tablet blijven. De korte opname niet. Kies Start, Rassen of Bewaard om verder te lezen.</p>
-  <div id="update" class="offline update" hidden>
+  <div id="update" class="offline update" hidden role="region" aria-label="Nieuwere gids">
     <p>Er is een nieuwere gids. Tik om hem te openen. Je bewaarde rassen blijven op deze tablet.</p>
     <button type="button" class="btn btn-moss" data-action="update-app">Open de nieuwere gids</button>
   </div>

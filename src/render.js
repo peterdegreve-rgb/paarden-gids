@@ -14,6 +14,7 @@ import {
   compareIntro,
   compareLabel,
   compareVan,
+  photoSize,
   rasWord,
   saveLabel,
   savedOnDeviceLine,
@@ -42,9 +43,12 @@ function header(kicker, title, lede) {
 }
 
 function photo(src, alt, { eager = false, frame = true } = {}) {
+  const size = photoSize(src);
   const loading = eager ? "eager" : "lazy";
+  const priority = eager ? ' fetchpriority="high"' : "";
+  const decoding = eager ? "auto" : "async";
   return `<div class="${frame ? "photo-frame" : "photo-plain"}">
-    <img src="${esc(src)}" alt="${esc(alt)}" loading="${loading}" decoding="async">
+    <img src="${esc(src)}" alt="${esc(alt)}" width="${size.width}" height="${size.height}" loading="${loading}" decoding="${decoding}"${priority}>
   </div>`;
 }
 
@@ -67,8 +71,9 @@ function breedCard(breed, state, { actions = true } = {}) {
   const english = showListEnglish(state.englishNames) && breed.english ? `<p class="en" lang="en">${esc(breed.english)}</p>` : "";
   const nameId = `naam-${breed.slug}`;
   const sizeId = `maat-${breed.slug}`;
+  const summaryId = `kort-${breed.slug}`;
   return `<article class="card">
-    <a class="card-link" href="${esc(href)}" aria-labelledby="${esc(nameId)} ${esc(sizeId)}">
+    <a class="card-link" href="${esc(href)}" aria-labelledby="${esc(nameId)} ${esc(sizeId)} ${esc(summaryId)}">
       ${photo(`/horses/${breed.slug}.jpg`, breed.imageAlt)}
       <div class="card-body">
         <div class="card-title">
@@ -77,7 +82,7 @@ function breedCard(breed, state, { actions = true } = {}) {
         </div>
         ${english}
         <p class="origin">${esc(breed.origin)}</p>
-        <p class="summary">${esc(breed.summary)}</p>
+        <p class="summary" id="${esc(summaryId)}">${esc(breed.summary)}</p>
       </div>
     </a>
     ${actions ? `<div class="card-actions">${saveButton(breed, state.saved)}${compareButton(breed, state.compare)}</div>` : ""}
@@ -527,7 +532,7 @@ function bodyPage(state) {
   const chips = state.site.body
     .map((item) => {
       const on = item.id === part.id;
-      return `<button type="button" class="chip ${on ? "chip-on" : ""}" data-action="body" data-value="${esc(item.id)}" data-focus-key="body-${esc(item.id)}" aria-pressed="${on ? "true" : "false"}">${esc(item.name)}</button>`;
+      return `<button type="button" class="chip ${on ? "chip-on" : ""}" data-action="body" data-value="${esc(item.id)}" data-focus-key="body-chip-${esc(item.id)}" aria-pressed="${on ? "true" : "false"}">${esc(item.name)}</button>`;
     })
     .join("");
   const hoof = copy.body.hoof
@@ -535,7 +540,7 @@ function bodyPage(state) {
     .join("");
   return `${header(copy.body.kicker, copy.body.title, copy.body.lede)}
     <div class="body-map" role="group" aria-label="Stippen op het paard" data-keys="move">
-      <img src="/horses/lichaam.jpg" alt="${esc(copy.body.alt)}" width="1200" height="800">
+      <img src="/horses/lichaam.jpg" alt="${esc(copy.body.alt)}" width="1200" height="800" decoding="async" fetchpriority="high">
       ${dots}
     </div>
     <div class="chips screen-only" role="group" aria-label="Lichaamsdelen" data-keys="move">${chips}</div>

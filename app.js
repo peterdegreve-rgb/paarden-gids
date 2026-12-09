@@ -6,6 +6,7 @@ import {
   bootMessage,
   compareFullNotice,
   moveIndex,
+  nearestHotspot,
   needsNetwork,
   normalizeTextSize,
   offlineBanner,
@@ -88,6 +89,17 @@ function say(message, { urgent = false } = {}) {
   }, 40);
 }
 
+let hintFrame = 0;
+function markCompareHint() {
+  window.cancelAnimationFrame(hintFrame);
+  hintFrame = window.requestAnimationFrame(() => {
+    const hint = main.querySelector(".cmp-hint");
+    if (!hint) return;
+    const needed = [...main.querySelectorAll(".cmp-scroll")].some((box) => box.scrollWidth > box.clientWidth + 1);
+    hint.classList.toggle("is-needed", needed);
+  });
+}
+
 function applyTextSize(size) {
   const next = normalizeTextSize(size);
   state.textSize = next;
@@ -129,6 +141,7 @@ function paint({ scroll = "keep", focusKey = null, status = null } = {}) {
   if (state.bootError) say(bootMessage(navigator.onLine), { urgent: true });
   else say(status ?? shellStatus(state));
 
+  markCompareHint();
   if (scroll === "top") {
     window.scrollTo(0, 0);
     main.scrollTop = 0;
@@ -180,11 +193,12 @@ function handleAction(el) {
   if (action === "text-size") {
     const next = store.setTextSize(el.dataset.size);
     applyTextSize(next);
+    const status = store.failed() ? shellCopy.writeFailed : textSizeStatus(next);
     if (!state.site && !state.bootError) {
-      say(textSizeStatus(next));
+      say(status);
       return;
     }
-    paint({ scroll: "keep", focusKey: `text-${next}`, status: textSizeStatus(next) });
+    paint({ scroll: "keep", focusKey: `text-${next}`, status });
     return;
   }
   if (action === "retry") {
@@ -193,6 +207,7 @@ function handleAction(el) {
   }
   if (action === "close-gids") {
     dialog.close();
+    restoreGidsFocus();
     return;
   }
   if (!state.site) return;
@@ -216,22 +231,33 @@ function handleAction(el) {
   if (action === "save") {
     const was = state.saved.includes(el.dataset.slug);
     state.saved = store.toggleSaved(el.dataset.slug);
-    paint({ scroll: "keep", status: savedStatus(breedName(el.dataset.slug), !was) });
+    const status = store.failed()
+      ? shellCopy.saveFailed
+      : savedStatus(breedName(el.dataset.slug), !was);
+    paint({ scroll: "keep", status });
     return;
   }
   if (action === "compare") {
     const result = toggleCompare(state.compare, el.dataset.slug, product.compareMax);
     state.compare = store.setCompare(result.list);
-    state.notice = result.rejected ? compareFullNotice(product.compareMax) : "";
+    if (store.failed()) state.notice = shellCopy.writeFailed;
+    else state.notice = result.rejected ? compareFullNotice(product.compareMax) : "";
     paint();
     return;
   }
   if (action === "update-app") {
-    if (!("serviceWorker" in navigator)) return;
+    if (!("serviceWorker" in navigator)) {
+      say(shellCopy.updateMissing);
+      return;
+    }
     navigator.serviceWorker.getRegistration().then((reg) => {
       const worker = reg?.waiting || reg?.installing;
-      worker?.postMessage({ type: "skip-waiting" });
-    }).catch(() => {});
+      if (!worker) {
+        say(shellCopy.updateMissing);
+        return;
+      }
+      worker.postMessage({ type: "skip-waiting" });
+    }).catch(() => say(shellCopy.updateMissing));
     return;
   }
   if (action === "map") {
@@ -266,6 +292,10 @@ function handleAction(el) {
         focusKey: "hero-video",
         status: state.reduceMotion ? shellCopy.videoReady : shellCopy.videoName,
       });
+      const video = main.querySelector(".hero-video");
+      if (video && !state.reduceMotion) {
+        video.play?.().catch(() => say(shellCopy.videoReady));
+      }
     } else {
       state.videoOn = "offline";
       state.online = false;
@@ -282,7 +312,7 @@ function handleAction(el) {
     const id = el.dataset.id;
     if (state.answers[id]) return;
     state.answers = store.setAnswer(id, el.dataset.value);
-    paint({ focusKey: "quiz-next" });
+    paint({ focusKey: "quiz-next", status: store.failed() ? shellCopy.writeFailed : null });
     return;
   }
   if (action === "next-quiz") {
@@ -292,6 +322,10 @@ function handleAction(el) {
   }
   if (action === "reset-quiz") {
     state.answers = store.resetAnswers();
+    if (store.failed()) {
+      paint({ scroll: "keep", status: shellCopy.writeFailed });
+      return;
+    }
     state.quizIndex = 0;
     paint({ scroll: "top" });
   }
@@ -356,6 +390,29 @@ function syncNet() {
 }
 
 document.addEventListener("click", (event) => {
+  const map = event.target instanceof Element ? event.target.closest(".body-map") : null;
+  const hotspot = event.target instanceof Element ? event.target.closest(".hotspot") : null;
+  if (map && hotspot && event.detail > 0) {
+    const rect = map.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const x = ((event.clientX - rect.left) / rect.width) * 100;
+      const y = ((event.clientY - rect.top) / rect.height) * 100;
+      const points = [...map.querySelectorAll(".hotspot")].map((spot) => ({
+        id: spot.dataset.value,
+        x: parseFloat(spot.style.left),
+        y: parseFloat(spot.style.top),
+      }));
+      const id = nearestHotspot(points, x, y);
+      const nearest = id ? map.querySelector(`.hotspot[data-value="${CSS.escape(id)}"]`) : null;
+      if (nearest && nearest !== hotspot) {
+        event.preventDefault();
+        event.stopPropagation();
+        nearest.focus({ preventScroll: true });
+        handleAction(nearest);
+        return;
+      }
+    }
+  }
   const actionEl = event.target.closest("[data-action]");
   if (actionEl && !["INPUT", "SELECT", "TEXTAREA"].includes(actionEl.tagName)) {
     event.preventDefault();
@@ -431,7 +488,7 @@ document.addEventListener("change", (event) => {
   const el = event.target;
   if (el.dataset.action === "english") {
     state.englishNames = store.setEnglishNames(el.checked);
-    paint();
+    paint({ status: store.failed() ? shellCopy.writeFailed : null });
     return;
   }
   if (el.dataset.action === "compare-slot") {
@@ -447,7 +504,7 @@ document.addEventListener("change", (event) => {
       }
     }
     state.compare = store.setCompare(next.filter((slug) => slug && sameBreed(slug)));
-    state.notice = "";
+    state.notice = store.failed() ? shellCopy.writeFailed : "";
     paint();
   }
 });
@@ -527,12 +584,11 @@ document.addEventListener(
 document.addEventListener("focusin", (event) => {
   const el = event.target;
   if (!(el instanceof HTMLElement)) return;
+  if (el.closest(".tabbar, .skip")) return;
   const chip = el.closest(".chips .chip, .chips a, .chips button, .atlas .place");
-  if (!chip) return;
-  const scroller = chip.closest(".chips, .filters, .results, .atlas");
-  if (!scroller) return;
-  const reduce = state.reduceMotion;
-  chip.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce ? "auto" : "auto" });
+  const target = chip || (el.matches("input, select, textarea, button") ? el : null);
+  if (!target) return;
+  target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
 });
 
 document.querySelector("#gids-open").addEventListener("click", () => {
@@ -546,8 +602,16 @@ dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 });
 
+function restoreGidsFocus() {
+  const opener = document.querySelector("#gids-open");
+  if (!opener) return;
+  const active = document.activeElement;
+  if (!active || active === document.body || dialog.contains(active)) opener.focus();
+}
+
 dialog.addEventListener("close", () => {
   document.querySelector("#gids-open").setAttribute("aria-expanded", "false");
+  window.setTimeout(restoreGidsFocus, 0);
 });
 
 window.addEventListener("popstate", () => {
@@ -559,6 +623,7 @@ window.addEventListener("popstate", () => {
 
 window.addEventListener("online", syncNet);
 window.addEventListener("offline", syncNet);
+window.addEventListener("resize", markCompareHint);
 motionQuery.addEventListener?.("change", () => {
   state.reduceMotion = motionQuery.matches;
   if (state.site) paint({ scroll: "keep" });
@@ -601,14 +666,17 @@ function watchUpdates() {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadController) {
       hadController = true;
+      navigator.serviceWorker.controller?.postMessage({ type: "warm-cache" });
       return;
     }
     location.reload();
   });
   navigator.serviceWorker.addEventListener("message", (event) => {
     if (event.data?.type === "video-cached") {
+      const was = state.videoCached;
       state.videoCached = true;
       applyBanner();
+      if (!was && state.site && state.path === "/") paint({ scroll: "keep" });
       return;
     }
     if (event.data?.type === "update-ready") {
@@ -630,6 +698,7 @@ function watchUpdates() {
     reg.addEventListener("updatefound", () => arm(reg.installing));
     if (reg.waiting && navigator.serviceWorker.controller) showUpdate();
     else if (reg.waiting) reg.waiting.postMessage({ type: "skip-waiting" });
+    reg.active?.postMessage({ type: "warm-cache" });
     reg.update().catch(() => {});
     return refreshVideoCache();
   }).catch(() => {});

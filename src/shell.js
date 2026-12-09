@@ -5,6 +5,9 @@ import { compareWord, product } from "./product.js";
 
 export const TEXT_SIZES = ["klein", "gewoon", "groot"];
 export const VIDEO_PATH = "/horses/weide.mp4";
+// Bump this when the cached shell files change. The installing worker writes
+// only this cache. The previous cache stays until the child opens the update.
+export const CACHE_NAME = "paarden-gids-shell-v5";
 
 export const shellCopy = {
   offlineBanner:
@@ -49,7 +52,39 @@ export const shellCopy = {
   videoFileOffline: "Die opname heeft internet nodig. De tekst en de foto's op deze tablet blijven.",
   videoMissing: "De opname kwam niet door. De foto en de tekst blijven staan.",
   compareHint: "Schuif zijwaarts als de tabel niet op het scherm past.",
+  saveFailed: "Bewaren lukte niet. De lijst op deze tablet is vol.",
+  writeFailed: "Dat kon niet op deze tablet blijven.",
+  updateMissing: "De nieuwere gids is nog niet klaar. Tik zo nog eens.",
 };
+
+const WIDE_PHOTOS = new Set([
+  "/horses/bayard.jpg",
+  "/horses/postkoets.jpg",
+  "/horses/renbaan.jpg",
+  "/horses/uffington.jpg",
+  "/horses/weide.jpg",
+]);
+
+export function photoSize(src) {
+  if (WIDE_PHOTOS.has(String(src))) return { width: 1792, height: 1008 };
+  return { width: 1728, height: 1152 };
+}
+
+export function nearestHotspot(points, x, y) {
+  let best = null;
+  let bestDist = Infinity;
+  for (const point of points ?? []) {
+    const dx = Number(point.x) - Number(x);
+    const dy = Number(point.y) - Number(y);
+    if (!Number.isFinite(dx) || !Number.isFinite(dy)) continue;
+    const dist = dx * dx + dy * dy;
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = point.id;
+    }
+  }
+  return best;
+}
 
 export function normalizeTextSize(value) {
   return value === "klein" || value === "groot" ? value : "gewoon";
@@ -196,6 +231,16 @@ export function byteRange(total, header) {
   if (start < 0 || start >= size || end < start) return null;
   end = Math.min(end, size - 1);
   return { start, end, total: size };
+}
+
+// 200 for a whole file, 206 for a usable range, 416 when the player asks past the end.
+export function videoRangePlan(total, header) {
+  const size = Number(total) || 0;
+  if (size <= 0) return { status: 416, start: 0, end: 0, total: 0 };
+  if (!header) return { status: 200, start: 0, end: size - 1, total: size };
+  const span = byteRange(size, header);
+  if (!span) return { status: 416, start: 0, end: 0, total: size };
+  return { status: 206, start: span.start, end: span.end, total: span.total };
 }
 
 export function bootMessage(online) {

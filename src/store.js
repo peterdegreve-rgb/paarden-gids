@@ -19,6 +19,19 @@ function memoryStorage() {
 }
 
 export function createStore(storage = memoryStorage()) {
+  let writeFailed = false;
+
+  function tryWrite(fn) {
+    try {
+      fn();
+      writeFailed = false;
+      return true;
+    } catch {
+      writeFailed = true;
+      return false;
+    }
+  }
+
   function readRaw(key) {
     try {
       const raw = storage.getItem(key);
@@ -38,10 +51,12 @@ export function createStore(storage = memoryStorage()) {
   }
 
   function writeGuide(next) {
-    storage.setItem(
-      STORE_KEY,
-      JSON.stringify({ state: { saved: next.saved, answers: next.answers }, version: product.favourites.version }),
-    );
+    return tryWrite(() => {
+      storage.setItem(
+        STORE_KEY,
+        JSON.stringify({ state: { saved: next.saved, answers: next.answers }, version: product.favourites.version }),
+      );
+    });
   }
 
   function readPref() {
@@ -53,16 +68,21 @@ export function createStore(storage = memoryStorage()) {
   }
 
   function writePref(pref) {
-    storage.setItem(
-      PREF_KEY,
-      JSON.stringify({
-        englishNames: Boolean(pref.englishNames),
-        textSize: normalizeTextSize(pref.textSize),
-      }),
-    );
+    return tryWrite(() => {
+      storage.setItem(
+        PREF_KEY,
+        JSON.stringify({
+          englishNames: Boolean(pref.englishNames),
+          textSize: normalizeTextSize(pref.textSize),
+        }),
+      );
+    });
   }
 
   return {
+    failed() {
+      return writeFailed;
+    },
     read() {
       const guide = readGuide();
       const compare = readRaw(COMPARE_KEY);
@@ -78,33 +98,38 @@ export function createStore(storage = memoryStorage()) {
     toggleSaved(slug) {
       const guide = readGuide();
       const saved = guide.saved.includes(slug) ? guide.saved.filter((item) => item !== slug) : [...guide.saved, slug];
-      writeGuide({ saved, answers: guide.answers });
+      if (!writeGuide({ saved, answers: guide.answers })) return guide.saved;
       return saved;
     },
     setAnswer(id, choice) {
       const guide = readGuide();
-      writeGuide({ saved: guide.saved, answers: { ...guide.answers, [id]: choice } });
-      return readGuide().answers;
+      const answers = { ...guide.answers, [id]: choice };
+      if (!writeGuide({ saved: guide.saved, answers })) return guide.answers;
+      return answers;
     },
     resetAnswers() {
       const guide = readGuide();
-      writeGuide({ saved: guide.saved, answers: {} });
+      if (!writeGuide({ saved: guide.saved, answers: {} })) return guide.answers;
       return {};
     },
     setCompare(slugs) {
       const compare = slugs.filter((item) => typeof item === "string").slice(0, product.compareMax);
-      storage.setItem(COMPARE_KEY, JSON.stringify(compare));
+      const ok = tryWrite(() => storage.setItem(COMPARE_KEY, JSON.stringify(compare)));
+      if (!ok) {
+        const existing = readRaw(COMPARE_KEY);
+        return Array.isArray(existing) ? existing.filter((item) => typeof item === "string").slice(0, product.compareMax) : [];
+      }
       return compare;
     },
     setEnglishNames(englishNames) {
       const pref = readPref();
-      writePref({ ...pref, englishNames: Boolean(englishNames) });
+      if (!writePref({ ...pref, englishNames: Boolean(englishNames) })) return pref.englishNames;
       return Boolean(englishNames);
     },
     setTextSize(size) {
       const pref = readPref();
       const textSize = normalizeTextSize(size);
-      writePref({ ...pref, textSize });
+      if (!writePref({ ...pref, textSize })) return pref.textSize;
       return textSize;
     },
   };

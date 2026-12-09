@@ -196,7 +196,7 @@ main:focus { outline: none; }
 .text-link { color: var(--moss); font-weight: 600; text-underline-offset: 0.18em; }
 .back { display: inline-flex; align-items: center; min-height: var(--tap); }
 
-.btn, .chip, .tab, .place, .choice, .video-btn span, .slot select {
+.btn, .chip, .tab, .place, .choice, .video-btn span, .slot select, input[type="search"] {
   min-height: var(--tap);
 }
 .btn {
@@ -262,6 +262,7 @@ input[type="search"], .slot select {
 .tiles small, .learn-grid small, .guide-hits small { color: var(--muted); font-size: 0.95rem; }
 .learn-grid { margin-top: 1.4rem; }
 .cards { grid-template-columns: 1fr; }
+.cards > li { content-visibility: auto; contain-intrinsic-size: auto 22rem; }
 .card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); overflow: hidden; }
 .card-link { text-decoration: none; color: inherit; display: flex; flex-direction: column; flex: 1; }
 .card-link:focus-visible { outline-offset: -3px; }
@@ -432,8 +433,9 @@ input[type="search"], .slot select {
 .body-map img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .hotspot {
   position: absolute;
-  width: 2.8rem;
-  height: 2.8rem;
+  width: 3rem;
+  height: 3rem;
+  z-index: 1;
   border-radius: 50%;
   border: 2px solid var(--moss);
   background: color-mix(in srgb, var(--paper) 88%, transparent);
@@ -441,6 +443,7 @@ input[type="search"], .slot select {
   transform: translate(-50%, -50%);
   padding: 0;
 }
+.hotspot-on, .hotspot:focus-visible { z-index: 2; }
 .hotspot-on { background: var(--moss); border-color: var(--paper); }
 .diagram { margin-top: 1.4rem; max-width: 40rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 0.8rem 1rem 1rem; }
 .diagram figcaption { color: var(--muted); margin-top: 0.4rem; }
@@ -592,7 +595,6 @@ dialog::backdrop { background: rgba(28, 25, 21, 0.45); }
   .cmp { min-width: 0; }
   .heavy .cmp { min-width: 32rem; }
   .cmp th, .cmp td { padding: 0.55rem 0.45rem; }
-  .cards > li { content-visibility: auto; contain-intrinsic-size: auto 22rem; }
 }
 @media (max-height: 520px) {
   :root { --nav: calc(3.15rem + env(safe-area-inset-bottom)); --tap: 2.75rem; }
@@ -641,8 +643,8 @@ dialog::backdrop { background: rgba(28, 25, 21, 0.45); }
   margin-right: 0.15rem;
 }
 .type-size button {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
+  min-width: var(--tap);
+  min-height: var(--tap);
   padding: 0;
   border-radius: 0.75rem;
   border: 1px solid var(--line);
@@ -658,6 +660,9 @@ dialog::backdrop { background: rgba(28, 25, 21, 0.45); }
 .aa-s { font-size: 0.85rem; }
 .aa-m { font-size: 1.15rem; }
 .aa-l { font-size: 1.45rem; }
+@media (max-width: 699px) {
+  .type-size button { min-width: 2.75rem; min-height: 2.75rem; }
+}
 .noscript { color: var(--muted); }
 .noscript {
   border: 1px solid var(--line);
@@ -727,6 +732,11 @@ dialog::backdrop { background: rgba(28, 25, 21, 0.45); }
   .open-q { margin: 0.45rem 0; padding: 0.55rem 0.8rem; }
   .tab { min-height: 3.85rem; }
   .home-hero { gap: 1rem; }
+  .cards .photo-frame {
+    height: 7.5rem;
+    max-height: 7.5rem;
+    aspect-ratio: auto;
+  }
   .home-hero .video-btn img,
   .home-hero .photo-plain img,
   .home-hero .hero-video {
@@ -773,7 +783,7 @@ dialog::backdrop { background: rgba(28, 25, 21, 0.45); }
     height: 100%;
     object-fit: cover;
   }
-  .lead-gap + .feature { margin-top: 5.5rem; }
+  .lead-gap + .feature { margin-top: 1.15rem; }
   .rassen-page .filters,
   .rassen-page .results,
   .map-page .atlas,
@@ -787,10 +797,14 @@ dialog::backdrop { background: rgba(28, 25, 21, 0.45); }
 
 @media (orientation: landscape) and (min-width: 960px) {
   body[data-page="/favorieten"] .cards { grid-template-columns: 1fr 1fr 1fr; }
+  body[data-page="/favorieten"] .card-actions { flex-wrap: nowrap; }
+  body[data-page="/favorieten"] .card-actions .btn { flex: 1 1 0; padding-inline: 0.55rem; }
   body[data-page="/vergelijk"] .slots { flex-wrap: nowrap; }
   .cmp-hint { display: none; }
+  .cmp-hint.is-needed { display: block; }
 }
 @media (orientation: portrait) and (min-width: 700px) {
+  .chips { flex-wrap: wrap; overflow: visible; }
   body[data-page="/favorieten"] .cards { grid-template-columns: 1fr 1fr; }
   body[data-page="/vergelijk"] .slot { flex: 1 1 14rem; }
   main { width: min(48rem, calc(100% - 2.4rem)); }
@@ -805,7 +819,7 @@ dialog::backdrop { background: rgba(28, 25, 21, 0.45); }
     aspect-ratio: 16 / 9;
     object-fit: cover;
   }
-  .lead-gap + .feature { margin-top: 4.75rem; }
+  .lead-gap + .feature { margin-top: 1.15rem; }
 }
 @media (orientation: portrait) and (max-width: 959px) {
   .rassen-layout:has(.results-empty) {
