@@ -210,6 +210,8 @@ test("shell colours stay light and readable", async () => {
   assert.match(css, /safe-area-inset-top/);
   assert.match(css, /grid-template-areas:\s*"brand gids" "type type"/);
   assert.match(css, /content-visibility:\s*auto/);
+  assert.match(css, /contain-intrinsic-block-size:\s*auto 22rem/);
+  assert.equal(css.includes("contain-intrinsic-size: auto 22rem"), false);
   assert.match(css, /@media print/);
   assert.match(css, /@page/);
   assert.match(css, /\.breed-sheet/);
@@ -348,7 +350,15 @@ test("the meadow recording is cached, and no other video is added", async () => 
   assert.match(sw, /VIDEO_PATH/);
   assert.match(sw, /Content-Range/);
   assert.match(sw, /endsWith\("\.mp4"\)/);
-  assert.equal(CACHE_NAME, "paarden-gids-shell-v5");
+  assert.equal(CACHE_NAME, "paarden-gids-shell-v6");
+  assert.equal(shellCopy.bootNext.includes("altijd"), false);
+  assert.equal(shellCopy.swOffline.includes("altijd"), false);
+  assert.match(shellCopy.bootNext, /zodra ze op de tablet staat/);
+  assert.match(shellCopy.swOffline, /zodra ze op de tablet staat/);
+  assert.match(saveLabel("Fjord", false), /^Bewaren\./);
+  assert.match(saveLabel("Fjord", true), /^Bewaard\./);
+  assert.match(compareLabel("Fjord", false), /^Vergelijk\./);
+  assert.match(compareLabel("Fjord", true), /^Gekozen\./);
   assert.match(sw, new RegExp(CACHE_NAME));
   assert.match(sw, /warm-cache/);
   assert.match(sw, /keepOlderMedia/);
@@ -453,6 +463,11 @@ test("overlapping body dots use the nearer point, and the name chip keeps focus"
   const body = renderPage(state({ path: "/lichaam" }));
   assert.equal((body.match(/data-focus-key="body-oog"/g) ?? []).length, 1);
   assert.match(body, /data-focus-key="body-chip-oog"/);
+  assert.match(body, /width="1728"/);
+  assert.match(body, /height="1152"/);
+  const quiz = renderPage(state({ path: "/check" }));
+  assert.match(quiz, /data-focus-key="vraag-titel"/);
+  assert.match(quiz, /tabindex="-1"/);
   assert.match(body, /width="3rem"|class="hotspot /);
 });
 
@@ -498,8 +513,15 @@ test("tablet shell keeps large targets and shows the swipe line only when needed
   assert.match(css, /\.cmp-hint\.is-needed/);
   assert.match(css, /body\[data-page="\/favorieten"\] \.card-actions \{ flex-wrap: nowrap; \}/);
   assert.match(css, /\.hotspot-on, \.hotspot:focus-visible \{ z-index: 2; \}/);
+  assert.match(css, /\.brand a \{[^}]*min-height: 2\.75rem/);
+  assert.match(css, /repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /#offline, #update, #link-note \{ flex-shrink: 0; \}/);
   assert.equal(css.includes("margin-top: 5.5rem"), false);
   assert.match(html, /modulepreload/);
+  assert.match(html, /fonts\/source-sans-3\.woff2/);
+  assert.match(html, /fonts\/fraunces\.woff2/);
+  assert.match(html, /class="brand-title"/);
+  assert.match(html, /class="brand-tag"/);
   assert.match(html, /content\/site\.json/);
   assert.match(html, /interactive-widget=resizes-content/);
   assert.match(html, /aria-label="Nieuwere gids"/);

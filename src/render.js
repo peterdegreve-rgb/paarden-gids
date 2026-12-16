@@ -538,9 +538,10 @@ function bodyPage(state) {
   const hoof = copy.body.hoof
     .map(([term, text]) => `<div><dt>${esc(term)}</dt><dd>${esc(text)}</dd></div>`)
     .join("");
+  const bodyPhoto = photoSize("/horses/lichaam.jpg");
   return `${header(copy.body.kicker, copy.body.title, copy.body.lede)}
     <div class="body-map" role="group" aria-label="Stippen op het paard" data-keys="move">
-      <img src="/horses/lichaam.jpg" alt="${esc(copy.body.alt)}" width="1200" height="800" decoding="async" fetchpriority="high">
+      <img src="/horses/lichaam.jpg" alt="${esc(copy.body.alt)}" width="${bodyPhoto.width}" height="${bodyPhoto.height}" loading="eager" decoding="async" fetchpriority="high">
       ${dots}
     </div>
     <div class="chips screen-only" role="group" aria-label="Lichaamsdelen" data-keys="move">${chips}</div>
@@ -589,7 +590,7 @@ function quizPage(state) {
   let body;
   if (done) {
     body = `<div class="empty"><h2>${esc(copy.quiz.doneTitle)}</h2><p>${esc(copy.quiz.done(total, correct))}</p>
-      <button type="button" class="btn btn-moss" data-action="reset-quiz">${esc(copy.quiz.again)}</button></div>`;
+      <button type="button" class="btn btn-moss" data-action="reset-quiz" data-focus-key="quiz-reset">${esc(copy.quiz.again)}</button></div>`;
   } else {
     const question = quiz[index];
     const picked = state.answers[question.id];
@@ -608,7 +609,7 @@ function quizPage(state) {
       ? `<div class="study"><p><strong>${picked === question.answer ? esc(copy.quiz.right) : esc(copy.quiz.wrong)}</strong></p><p>${esc(question.why)}</p>
           <button type="button" class="btn btn-moss" data-action="next-quiz" data-focus-key="quiz-next">${index + 1 === total ? esc(copy.quiz.overview) : esc(copy.quiz.next)}</button></div>`
       : "";
-    body = `<section><h2 id="vraag-titel">${esc(question.prompt)}</h2><ul class="choices" role="group" aria-labelledby="vraag-titel" data-keys="move">${choices}</ul>${explain}</section>`;
+    body = `<section><h2 id="vraag-titel" tabindex="-1" data-focus-key="vraag-titel">${esc(question.prompt)}</h2><ul class="choices" role="group" aria-labelledby="vraag-titel" data-keys="move">${choices}</ul>${explain}</section>`;
   }
   const status = done ? copy.quiz.score(correct, total) : copy.quiz.progress(Math.min(index + 1, total), total);
   return `${header(copy.quiz.kicker, copy.quiz.title, copy.quiz.lede)}

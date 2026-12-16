@@ -6,7 +6,7 @@
 import { product } from "./src/product.js";
 import { CACHE_NAME, VIDEO_PATH, mainPhotoUrls, shellCopy, videoRangePlan } from "./src/shell.js";
 
-const CACHE = "paarden-gids-shell-v5";
+const CACHE = "paarden-gids-shell-v6";
 if (CACHE !== CACHE_NAME) throw new Error("cache-name");
 const SHELL = [
   "/",

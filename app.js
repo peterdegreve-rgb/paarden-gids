@@ -45,6 +45,8 @@ const state = {
 const main = document.querySelector("#inhoud");
 const dialog = document.querySelector("#gids");
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+let gidsHistory = false;
+let gidsJustClosed = false;
 
 function normalize(pathname) {
   if (pathname.length > 1 && pathname.endsWith("/")) return pathname.slice(0, -1);
@@ -112,6 +114,22 @@ function applyTextSize(size) {
   return next;
 }
 
+function focusHash(hash) {
+  if (!hash || hash.length < 2) return false;
+  let id = "";
+  try {
+    id = decodeURIComponent(hash.slice(1));
+  } catch {
+    return false;
+  }
+  const target = document.getElementById(id);
+  if (!target) return false;
+  if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+  target.scrollIntoView({ block: "start" });
+  target.focus({ preventScroll: true });
+  return true;
+}
+
 function paint({ scroll = "keep", focusKey = null, status = null } = {}) {
   const active = document.activeElement;
   const key = focusKey || active?.dataset?.focusKey || active?.id || "";
@@ -148,17 +166,7 @@ function paint({ scroll = "keep", focusKey = null, status = null } = {}) {
     main.focus({ preventScroll: true });
     return;
   }
-  if (scroll === "hash" && location.hash.length > 1) {
-    try {
-      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target) {
-        target.scrollIntoView({ block: "start" });
-        return;
-      }
-    } catch {
-      /* ignore a broken hash */
-    }
-  }
+  if (scroll === "hash" && focusHash(location.hash)) return;
   if (!key) return;
   const next = main.querySelector(`[data-focus-key="${CSS.escape(key)}"]`) || document.getElementById(key);
   if (!next) return;
@@ -170,9 +178,22 @@ function paint({ scroll = "keep", focusKey = null, status = null } = {}) {
 }
 
 function go(url, { replace = false } = {}) {
-  window.clearTimeout(filterTimer);
+  settleSearch();
   const next = new URL(url, location.origin);
-  history[replace ? "replaceState" : "pushState"]({}, "", `${next.pathname}${next.search}${next.hash}`);
+  const hadGids = Boolean(history.state?.gids);
+  if (dialog.open) {
+    gidsHistory = false;
+    dialog.close();
+  }
+  const nextPath = normalize(next.pathname);
+  const samePage = nextPath === state.path && next.search === location.search;
+  const dest = `${next.pathname}${next.search}${next.hash}`;
+  if (hadGids && !replace) history.replaceState({}, "", dest);
+  else history[replace ? "replaceState" : "pushState"]({}, "", dest);
+  if (samePage && next.hash) {
+    focusHash(next.hash);
+    return;
+  }
   readLocation();
   state.notice = "";
   const note = document.querySelector("#link-note");
@@ -189,6 +210,7 @@ function breedName(slug) {
 }
 
 function handleAction(el) {
+  settleSearch();
   const action = el.dataset.action;
   if (action === "text-size") {
     const next = store.setTextSize(el.dataset.size);
@@ -323,11 +345,11 @@ function handleAction(el) {
   if (action === "reset-quiz") {
     state.answers = store.resetAnswers();
     if (store.failed()) {
-      paint({ scroll: "keep", status: shellCopy.writeFailed });
+      paint({ scroll: "keep", focusKey: "quiz-reset", status: shellCopy.writeFailed });
       return;
     }
     state.quizIndex = 0;
-    paint({ scroll: "top" });
+    paint({ scroll: "top", focusKey: "vraag-titel" });
   }
 }
 
@@ -383,6 +405,7 @@ function syncNet() {
   state.online = online;
   applyBanner();
   if (!changed) return;
+  settleSearch();
   if (!online && state.videoOn === true && !state.videoCached) state.videoOn = "offline";
   const status = online ? shellCopy.onlineAgain : offlineBanner(state.videoCached);
   if (state.site && !state.bootError) paint({ scroll: "keep", status });
@@ -421,6 +444,11 @@ document.addEventListener("click", (event) => {
   }
   const link = event.target.closest("a[href]");
   if (!link) return;
+  if (link.classList.contains("skip")) {
+    event.preventDefault();
+    focusHash(link.hash);
+    return;
+  }
   if (needsNetwork(link.href, location.origin)) {
     if (!navigator.onLine) {
       event.preventDefault();
@@ -444,6 +472,16 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     state.videoOn = false;
     paint({ focusKey: "play-video" });
+    return;
+  }
+  if (event.key === "Enter" && target.id === "filter-zoek") {
+    event.preventDefault();
+    window.clearTimeout(filterTimer);
+    filterTimer = 0;
+    state.filters = { ...state.filters, q: target.value, ras: "" };
+    history.replaceState({}, "", `/rassen${query(state.filters)}`);
+    state.notice = "";
+    paint();
     return;
   }
   if (["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName)) return;
@@ -471,20 +509,32 @@ document.addEventListener("submit", (event) => {
 });
 
 let filterTimer = 0;
+
+function settleSearch() {
+  const pending = Boolean(filterTimer);
+  window.clearTimeout(filterTimer);
+  filterTimer = 0;
+  if (!pending || history.state?.gids) return;
+  if (normalize(location.pathname) !== "/rassen") return;
+  const dest = `/rassen${query(state.filters)}`;
+  if (`${location.pathname}${location.search}` !== dest) history.replaceState({}, "", dest);
+}
+
 document.addEventListener("input", (event) => {
   if (event.target.id !== "filter-zoek") return;
   const value = event.target.value;
+  state.filters = { ...state.filters, q: value, ras: "" };
   window.clearTimeout(filterTimer);
   filterTimer = window.setTimeout(() => {
-    const filters = { ...state.filters, q: value, ras: "" };
-    history.replaceState({}, "", `/rassen${query(filters)}`);
-    readLocation();
+    filterTimer = 0;
+    history.replaceState({}, "", `/rassen${query(state.filters)}`);
     state.notice = "";
     paint();
   }, 140);
 });
 
 document.addEventListener("change", (event) => {
+  settleSearch();
   const el = event.target;
   if (el.dataset.action === "english") {
     state.englishNames = store.setEnglishNames(el.checked);
@@ -591,12 +641,18 @@ document.addEventListener("focusin", (event) => {
   target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
 });
 
-document.querySelector("#gids-open").addEventListener("click", () => {
-  if (!state.site) return;
+function openGids() {
+  if (!state.site || dialog.open) return;
   dialog.showModal();
-  document.querySelector("#gids-open").setAttribute("aria-expanded", "true");
+  document.querySelector("#gids-open")?.setAttribute("aria-expanded", "true");
   document.querySelector("#gids-sluit")?.focus();
-});
+  if (!history.state?.gids) {
+    history.pushState({ gids: true }, "");
+    gidsHistory = true;
+  }
+}
+
+document.querySelector("#gids-open").addEventListener("click", openGids);
 
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
@@ -610,13 +666,41 @@ function restoreGidsFocus() {
 }
 
 dialog.addEventListener("close", () => {
-  document.querySelector("#gids-open").setAttribute("aria-expanded", "false");
+  document.querySelector("#gids-open")?.setAttribute("aria-expanded", "false");
+  const shouldBack = gidsHistory && history.state?.gids;
+  if (shouldBack) {
+    gidsHistory = false;
+    gidsJustClosed = true;
+    history.back();
+  }
   window.setTimeout(restoreGidsFocus, 0);
 });
 
 window.addEventListener("popstate", () => {
   window.clearTimeout(filterTimer);
+  filterTimer = 0;
+  if (dialog.open) {
+    gidsHistory = false;
+    dialog.close();
+    return;
+  }
+  const nextPath = normalize(location.pathname);
+  const same = nextPath === state.path && location.search === query(state.filters);
   readLocation();
+  if (same) {
+    if (gidsJustClosed) {
+      gidsJustClosed = false;
+      return;
+    }
+    if (location.hash) focusHash(location.hash);
+    else {
+      window.scrollTo(0, 0);
+      main.scrollTop = 0;
+      main.focus({ preventScroll: true });
+    }
+    return;
+  }
+  gidsJustClosed = false;
   state.notice = "";
   paint({ scroll: location.hash ? "hash" : "top" });
 });
@@ -676,7 +760,9 @@ function watchUpdates() {
       const was = state.videoCached;
       state.videoCached = true;
       applyBanner();
-      if (!was && state.site && state.path === "/") paint({ scroll: "keep" });
+      if (!was && state.site && state.path === "/") {
+        paint({ scroll: "keep", status: state.online ? null : offlineBanner(true) });
+      } else if (!was && !state.online) say(offlineBanner(true));
       return;
     }
     if (event.data?.type === "update-ready") {

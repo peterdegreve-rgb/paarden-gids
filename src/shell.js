@@ -7,7 +7,7 @@ export const TEXT_SIZES = ["klein", "gewoon", "groot"];
 export const VIDEO_PATH = "/horses/weide.mp4";
 // Bump this when the cached shell files change. The installing worker writes
 // only this cache. The previous cache stays until the child opens the update.
-export const CACHE_NAME = "paarden-gids-shell-v5";
+export const CACHE_NAME = "paarden-gids-shell-v6";
 
 export const shellCopy = {
   offlineBanner:
@@ -20,7 +20,7 @@ export const shellCopy = {
     "Je bent offline, en de tekst stond nog niet op deze tablet. Ga online en tik daarna op Opnieuw proberen.",
   bootOnline: "De tekst kwam niet door. Tik op Opnieuw proberen.",
   bootNext:
-    "Lukt het daarna, dan blijven de bladzijden op deze tablet. De korte opname heeft altijd internet nodig.",
+    "Lukt het daarna, dan blijven de bladzijden op deze tablet. De korte opname blijft ook, zodra ze op de tablet staat. Tot dan heeft ze internet nodig.",
   retry: "Opnieuw proberen",
   pageFailTitle: "Deze bladzijde kon niet openen.",
   pageFail: "De rest van de gids staat nog klaar. Ga naar de start, of probeer deze bladzijde opnieuw.",
@@ -45,7 +45,7 @@ export const shellCopy = {
   closeVideo: "Terug naar de foto",
   noscript: "De gids heeft JavaScript nodig. Zet het aan op deze tablet en open de pagina opnieuw.",
   swOffline:
-    "Je bent offline, en deze tablet heeft de gids nog niet bewaard. Ga online en open de gids één keer. Daarna blijven de tekst en de foto's hier staan. De korte opname niet: die heeft altijd internet nodig.",
+    "Je bent offline, en deze tablet heeft de gids nog niet bewaard. Ga online en open de gids één keer. Daarna blijven de tekst en de foto's hier staan. De korte opname blijft ook, zodra ze op de tablet staat.",
   updateReady: "Er is een nieuwere gids. Tik om hem te openen. Je bewaarde rassen blijven op deze tablet.",
   updateButton: "Open de nieuwere gids",
   linkOffline: "Die link heeft internet nodig. Op deze tablet kun je de gids wel verder lezen.",
@@ -123,13 +123,15 @@ export function photosFail(count, online) {
 }
 
 export function saveLabel(name, on) {
-  return on ? `${name} staat bij bewaard. Tik om het weg te halen.` : `Bewaar ${name}`;
+  return on
+    ? `Bewaard. ${name} staat bij bewaard. Tik om het weg te halen.`
+    : `Bewaren. ${name}`;
 }
 
 export function compareLabel(name, on) {
   return on
-    ? `${name} staat klaar om te vergelijken. Tik om het weg te halen.`
-    : `Zet ${name} klaar om te vergelijken`;
+    ? `Gekozen. ${name} staat klaar om te vergelijken. Tik om het weg te halen.`
+    : `Vergelijk. Zet ${name} klaar om te vergelijken`;
 }
 
 export function savedStatus(name, on) {
