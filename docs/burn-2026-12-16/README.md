@@ -17,4 +17,18 @@ Sizes are the viewport. Portrait shots are 800×1280 and 768×1024. Landscape sh
 | `offline-1280x800.png` | Offline Start after the recording is stored. The line says the recording stays. |
 | `lichaam-1280x800.png` | Body page. The photo uses its real size. |
 
-Measured in that browser: the home title is at least 50px tall, chips and the save buttons are about 59px, and the breed list does not scroll sideways at 768, 800, 1024 or 1280. The cache name in use is `paarden-gids-shell-v6`.
+Measured in that browser: the home title is at least 50px tall, chips and the save buttons are about 59px, and the breed list does not scroll sideways at 768, 800, 1024 or 1280.
+
+## Evening, same day
+
+The photos and the meadow recording were compressed. The pictures are the same ones. `lichaam-1280x800.png` and `lichaam-800x1280.png` show the nose and mouth dots apart. The cache name is `paarden-gids-shell-v7`.
+
+| Media | Before | After |
+| --- | --- | --- |
+| JPEG, 49 photos | 34,729,697 bytes | 22,365,340 bytes |
+| WebP, full width | — | 18,819,278 bytes |
+| WebP, half width | — | 5,058,832 bytes |
+| AVIF, full width | — | 10,087,948 bytes |
+| AVIF, half width | — | 3,248,652 bytes |
+| Meadow MP4 | 9,536,248 bytes | 6,879,181 bytes |
+| Meadow WebM | — | 4,590,062 bytes |

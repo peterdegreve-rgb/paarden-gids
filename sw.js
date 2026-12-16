@@ -4,9 +4,9 @@
 // The one meadow recording can be cached. Any other video stays on the network.
 
 import { product } from "./src/product.js";
-import { CACHE_NAME, VIDEO_PATH, mainPhotoUrls, shellCopy, videoRangePlan } from "./src/shell.js";
+import { CACHE_NAME, VIDEO_PATH, VIDEO_WEBM, mainPhotoUrls, photoSet, shellCopy, videoRangePlan } from "./src/shell.js";
 
-const CACHE = "paarden-gids-shell-v6";
+const CACHE = "paarden-gids-shell-v7";
 if (CACHE !== CACHE_NAME) throw new Error("cache-name");
 const SHELL = [
   "/",
@@ -32,7 +32,7 @@ const SHELL = [
 ];
 
 const PHOTO_AT_ONCE = 2;
-let videoBlob = null;
+const videoBlobs = new Map();
 let filling = null;
 
 self.addEventListener("install", (event) => {
@@ -101,7 +101,13 @@ async function precachePhotos() {
   } catch {
     return;
   }
-  const urls = mainPhotoUrls(value).filter((url) => !url.endsWith(".mp4"));
+  const urls = mainPhotoUrls(value).flatMap((url) => {
+    if (!url.endsWith(".jpg")) return [];
+    const { stem, half } = photoSet(url);
+    // Tablets request AVIF first. WebP and JPEG stay on the server as fallbacks
+    // and are stored if a browser actually asks for them.
+    return [`${stem}.avif`, `${stem}-${half}.avif`];
+  });
   await eachLimited(urls, PHOTO_AT_ONCE, async (url) => {
     try {
       if (await cache.match(url)) return;
@@ -129,7 +135,7 @@ async function keepOlderMedia() {
       } catch {
         continue;
       }
-      const keep = path === VIDEO_PATH || (path.startsWith("/horses/") && path.endsWith(".jpg"));
+      const keep = path === VIDEO_PATH || path === VIDEO_WEBM || (path.startsWith("/horses/") && /\.(jpe?g|webp|avif)$/.test(path));
       if (!keep || (await cache.match(path))) continue;
       const hit = await old.match(request);
       if (hit) await cache.put(path, hit);
@@ -145,17 +151,21 @@ async function tellVideo() {
 async function cacheVideo() {
   try {
     const cache = await caches.open(CACHE);
-    if (await cache.match(VIDEO_PATH)) {
-      await tellVideo();
-      return;
+    let stored = false;
+    for (const path of [VIDEO_WEBM, VIDEO_PATH]) {
+      if (await cache.match(path)) {
+        stored = true;
+        continue;
+      }
+      const fresh = await fetch(path);
+      if (!fresh.ok) continue;
+      const blob = await fresh.blob();
+      if (blob.size < 1000) continue;
+      await cache.put(path, storedResponse(fresh, blob));
+      videoBlobs.delete(path);
+      stored = true;
     }
-    const fresh = await fetch(VIDEO_PATH);
-    if (!fresh.ok) return;
-    const blob = await fresh.blob();
-    if (blob.size < 1000) return;
-    await cache.put(VIDEO_PATH, storedResponse(fresh, blob));
-    videoBlob = null;
-    await tellVideo();
+    if (stored) await tellVideo();
   } catch {
     /* the recording can arrive on the next visit */
   }
@@ -180,11 +190,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname === "/sw.js") return;
-  if (url.pathname === VIDEO_PATH) {
-    event.respondWith(rangedVideo(request));
+  if (url.pathname === VIDEO_PATH || url.pathname === VIDEO_WEBM) {
+    event.respondWith(rangedVideo(request, url.pathname));
     return;
   }
-  if (url.pathname.endsWith(".mp4")) return;
+  if (url.pathname.endsWith(".mp4") || url.pathname.endsWith(".webm")) return;
   if (url.searchParams.has("opnieuw")) {
     event.respondWith(fetch(request).catch(() => missing(request)));
     return;
@@ -228,7 +238,8 @@ function offlineDocument() {
 }
 
 function missing(request) {
-  if (request.destination === "image" || new URL(request.url).pathname.endsWith(".jpg")) {
+  const path = new URL(request.url).pathname;
+  if (request.destination === "image" || /\.(jpe?g|webp|avif)$/.test(path)) {
     return new Response("", { status: 504, statusText: "offline" });
   }
   return new Response("Niet op deze tablet.", {
@@ -237,45 +248,51 @@ function missing(request) {
   });
 }
 
-async function loadVideoBlob() {
-  if (videoBlob) return videoBlob;
-  const cache = await caches.open(CACHE);
-  let hit = await cache.match(VIDEO_PATH);
-  if (!hit) {
-    const fresh = await fetch(VIDEO_PATH);
-    if (!fresh.ok) return null;
-    const blob = await fresh.blob();
-    await cache.put(VIDEO_PATH, storedResponse(fresh, blob));
-    hit = new Response(blob, { status: 200, headers: { "Content-Type": "video/mp4" } });
-    await tellVideo();
-    videoBlob = blob;
-    return videoBlob;
-  }
-  videoBlob = await hit.blob();
-  return videoBlob;
+function videoType(path) {
+  return path.endsWith(".webm") ? "video/webm" : "video/mp4";
 }
 
-async function rangedVideo(request) {
+async function loadVideoBlob(path) {
+  if (videoBlobs.has(path)) return videoBlobs.get(path);
+  const cache = await caches.open(CACHE);
+  let hit = await cache.match(path);
+  if (!hit) {
+    const fresh = await fetch(path);
+    if (!fresh.ok) return null;
+    const blob = await fresh.blob();
+    await cache.put(path, storedResponse(fresh, blob));
+    hit = new Response(blob, { status: 200, headers: { "Content-Type": videoType(path) } });
+    await tellVideo();
+    videoBlobs.set(path, blob);
+    return blob;
+  }
+  const blob = await hit.blob();
+  videoBlobs.set(path, blob);
+  return blob;
+}
+
+async function rangedVideo(request, path) {
   let blob;
   try {
-    blob = await loadVideoBlob();
+    blob = await loadVideoBlob(path);
   } catch {
     blob = null;
   }
-  if (!blob) return new Response("", { status: 504, statusText: "offline", headers: { "Content-Type": "video/mp4" } });
+  const type = videoType(path);
+  if (!blob) return new Response("", { status: 504, statusText: "offline", headers: { "Content-Type": type } });
   const plan = videoRangePlan(blob.size, request.headers.get("range"));
   if (plan.status === 416) {
     return new Response(null, {
       status: 416,
       headers: {
-        "Content-Type": "video/mp4",
+        "Content-Type": type,
         "Content-Range": `bytes */${blob.size}`,
       },
     });
   }
   const slice = blob.slice(plan.start, plan.end + 1);
   const headers = {
-    "Content-Type": blob.type || "video/mp4",
+    "Content-Type": blob.type || type,
     "Content-Length": String(slice.size),
     "Accept-Ranges": "bytes",
   };

@@ -454,21 +454,31 @@ input[type="search"], .slot select {
 .heavy { margin-top: 2rem; }
 
 .body-map { position: relative; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--hay); }
+.body-map .photo-plain,
+.body-map picture { display: block; width: 100%; }
 .body-map img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .hotspot {
   position: absolute;
   width: 3rem;
   height: 3rem;
   z-index: 1;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  padding: 0;
+}
+.hotspot::after {
+  content: "";
+  position: absolute;
+  inset: 0.45rem;
   border-radius: 50%;
   border: 2px solid var(--moss);
   background: color-mix(in srgb, var(--paper) 88%, transparent);
   box-shadow: 0 0 0 2px var(--paper);
-  transform: translate(-50%, -50%);
-  padding: 0;
 }
 .hotspot-on, .hotspot:focus-visible { z-index: 2; }
-.hotspot-on { background: var(--moss); border-color: var(--paper); }
+.hotspot-on::after { background: var(--moss); border-color: var(--paper); }
 .diagram { margin-top: 1.4rem; max-width: 40rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 0.8rem 1rem 1rem; }
 .diagram figcaption { color: var(--muted); margin-top: 0.4rem; }
 .gait-board { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 1rem; }
@@ -871,6 +881,7 @@ dialog::backdrop { background: rgba(28, 25, 21, 0.45); }
     border: 1px solid CanvasText;
   }
   .btn-moss, .chip-on, .place-on, .tab-on, .choice-right, .hoof-on,
+  .hotspot-on::after,
   .type-size button[aria-checked="true"] {
     forced-color-adjust: none;
     background: Highlight;

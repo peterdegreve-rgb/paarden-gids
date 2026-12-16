@@ -24,6 +24,7 @@ import {
   needsNetwork,
   offlineBanner,
   photoMessage,
+  photoSet,
   photoSize,
   photosFail,
   rasWord,
@@ -60,6 +61,21 @@ function state(over = {}) {
 test("published breed text is unchanged", () => {
   const hash = createHash("sha256").update(JSON.stringify(site.breeds)).digest("hex");
   assert.equal(hash, "1ff0649bd800b3dc5a3474dfbbc38579ea299137eb1767d27574f9eb5f612888");
+});
+
+test("the same photos also exist as compressed pictures", async () => {
+  for (const file of [
+    "horses/fjord.jpg",
+    "horses/fjord.webp",
+    "horses/fjord.avif",
+    "horses/fjord-864.webp",
+    "horses/fjord-864.avif",
+    "horses/weide-896.webp",
+    "horses/lichaam.avif",
+    "horses/weide.webm",
+  ]) {
+    await access(new URL(`../${file}`, import.meta.url));
+  }
 });
 
 test("every breed photo is already in the gids", async () => {
@@ -271,10 +287,12 @@ test("empty, missing and offline states tell a child what to do next", () => {
   assert.match(offlineHome, /korte opname heeft internet nodig/);
   const cachedVideo = renderPage(state({ online: false, videoCached: true, videoOn: true }));
   assert.match(cachedVideo, /\/horses\/weide\.mp4/);
+  assert.match(cachedVideo, /\/horses\/weide\.webm/);
   assert.equal(offlineBanner(true), shellCopy.offlineBannerSaved);
   assert.equal(offlineBanner(false), shellCopy.offlineBanner);
   const playing = renderPage(state({ videoOn: true }));
   assert.match(playing, /\/horses\/weide\.mp4/);
+  assert.match(playing, /\/horses\/weide\.webm/);
   assert.match(playing, /autoplay/);
   const calm = renderPage(state({ videoOn: true, reduceMotion: true }));
   assert.equal(calm.includes("autoplay"), false);
@@ -350,7 +368,9 @@ test("the meadow recording is cached, and no other video is added", async () => 
   assert.match(sw, /VIDEO_PATH/);
   assert.match(sw, /Content-Range/);
   assert.match(sw, /endsWith\("\.mp4"\)/);
-  assert.equal(CACHE_NAME, "paarden-gids-shell-v6");
+  assert.match(sw, /VIDEO_WEBM/);
+  assert.match(sw, /\.avif/);
+  assert.equal(CACHE_NAME, "paarden-gids-shell-v7");
   assert.equal(shellCopy.bootNext.includes("altijd"), false);
   assert.equal(shellCopy.swOffline.includes("altijd"), false);
   assert.match(shellCopy.bootNext, /zodra ze op de tablet staat/);
@@ -379,7 +399,9 @@ test("the meadow recording is cached, and no other video is added", async () => 
   assert.equal(byteRange(1000, "notes"), null);
   assert.equal(needsNetwork("https://example.com/film", "https://tablet.local"), true);
   assert.equal(needsNetwork("https://tablet.local/horses/weide.mp4", "https://tablet.local"), false);
+  assert.equal(needsNetwork("https://tablet.local/horses/weide.webm", "https://tablet.local"), false);
   assert.equal(needsNetwork("https://tablet.local/horses/ander.mp4", "https://tablet.local"), true);
+  assert.equal(needsNetwork("https://tablet.local/horses/ander.webm", "https://tablet.local"), true);
   assert.equal(needsNetwork("https://tablet.local/rassen", "https://tablet.local"), false);
   assert.equal(needsNetwork("mailto:fien@example.com", "https://tablet.local"), false);
   const urls = mainPhotoUrls(site);
@@ -444,8 +466,13 @@ test("compare and saved pages keep a large next step", () => {
 test("photos keep their real size and the player rejects a bad range", () => {
   assert.deepEqual(photoSize("/horses/fjord.jpg"), { width: 1728, height: 1152 });
   assert.deepEqual(photoSize("/horses/weide.jpg"), { width: 1792, height: 1008 });
+  assert.deepEqual(photoSet("/horses/fjord.jpg"), { stem: "/horses/fjord", full: 1728, half: 864 });
+  assert.deepEqual(photoSet("/horses/weide.jpg"), { stem: "/horses/weide", full: 1792, half: 896 });
   const home = renderPage(state());
   assert.match(home, /src="\/horses\/weide\.jpg"[^>]*width="1792"/);
+  assert.match(home, /type="image\/avif"/);
+  assert.match(home, /type="image\/webp"/);
+  assert.match(home, /sizes="/);
   assert.match(home, /fetchpriority="high"/);
   const list = renderPage(state({ path: "/rassen" }));
   assert.match(list, /src="\/horses\/ardenner\.jpg"[^>]*width="1728"[^>]*loading="lazy"/);
@@ -465,6 +492,15 @@ test("overlapping body dots use the nearer point, and the name chip keeps focus"
   assert.match(body, /data-focus-key="body-chip-oog"/);
   assert.match(body, /width="1728"/);
   assert.match(body, /height="1152"/);
+  const neus = site.body.find((item) => item.id === "neus");
+  const mond = site.body.find((item) => item.id === "mond");
+  assert.equal(neus.name, "Neus en reuk");
+  assert.equal(mond.name, "Mond en tanden");
+  assert.ok(Math.hypot(neus.x - mond.x, neus.y - mond.y) >= 8);
+  assert.match(body, /left:16%/);
+  assert.match(body, /top:26%/);
+  assert.match(body, /left:18%/);
+  assert.match(body, /top:34%/);
   const quiz = renderPage(state({ path: "/check" }));
   assert.match(quiz, /data-focus-key="vraag-titel"/);
   assert.match(quiz, /tabindex="-1"/);

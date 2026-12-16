@@ -14,6 +14,7 @@ import {
   compareIntro,
   compareLabel,
   compareVan,
+  photoSet,
   photoSize,
   rasWord,
   saveLabel,
@@ -42,13 +43,20 @@ function header(kicker, title, lede) {
   </header>`;
 }
 
-function photo(src, alt, { eager = false, frame = true } = {}) {
+function photo(src, alt, { eager = false, frame = true, sizes = "" } = {}) {
   const size = photoSize(src);
+  const set = photoSet(src);
   const loading = eager ? "eager" : "lazy";
   const priority = eager ? ' fetchpriority="high"' : "";
   const decoding = eager ? "auto" : "async";
+  const box = sizes || (eager ? "(min-width: 960px) 46vw, 92vw" : "(min-width: 1100px) 24rem, (min-width: 700px) 46vw, 92vw");
+  const srcset = (ext) => `${esc(set.stem)}-${set.half}.${ext} ${set.half}w, ${esc(set.stem)}.${ext} ${set.full}w`;
   return `<div class="${frame ? "photo-frame" : "photo-plain"}">
-    <img src="${esc(src)}" alt="${esc(alt)}" width="${size.width}" height="${size.height}" loading="${loading}" decoding="${decoding}"${priority}>
+    <picture>
+      <source type="image/avif" srcset="${srcset("avif")}" sizes="${esc(box)}">
+      <source type="image/webp" srcset="${srcset("webp")}" sizes="${esc(box)}">
+      <img src="${esc(src)}" alt="${esc(alt)}" width="${size.width}" height="${size.height}" loading="${loading}" decoding="${decoding}"${priority}>
+    </picture>
   </div>`;
 }
 
@@ -208,6 +216,7 @@ function homePage(state) {
   const offlineVideo = !canPlay || state.videoOn === "offline";
   const video = state.videoOn === true && canPlay
     ? `<video class="hero-video" data-focus-key="hero-video" tabindex="0" poster="/horses/weide.jpg" controls playsinline preload="metadata" width="1280" height="720" ${state.reduceMotion ? "" : "autoplay"} aria-label="${esc(shellCopy.videoName)}">
+        <source src="/horses/weide.webm" type="video/webm">
         <source src="/horses/weide.mp4" type="video/mp4">
       </video>
       <button type="button" class="btn btn-line video-close" data-action="close-video">${esc(shellCopy.closeVideo)}</button>`
@@ -538,10 +547,10 @@ function bodyPage(state) {
   const hoof = copy.body.hoof
     .map(([term, text]) => `<div><dt>${esc(term)}</dt><dd>${esc(text)}</dd></div>`)
     .join("");
-  const bodyPhoto = photoSize("/horses/lichaam.jpg");
+  const bodyPhoto = photo("/horses/lichaam.jpg", copy.body.alt, { eager: true, frame: false });
   return `${header(copy.body.kicker, copy.body.title, copy.body.lede)}
     <div class="body-map" role="group" aria-label="Stippen op het paard" data-keys="move">
-      <img src="/horses/lichaam.jpg" alt="${esc(copy.body.alt)}" width="${bodyPhoto.width}" height="${bodyPhoto.height}" loading="eager" decoding="async" fetchpriority="high">
+      ${bodyPhoto}
       ${dots}
     </div>
     <div class="chips screen-only" role="group" aria-label="Lichaamsdelen" data-keys="move">${chips}</div>

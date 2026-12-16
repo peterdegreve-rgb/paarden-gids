@@ -3,6 +3,7 @@ import { product } from "./src/product.js";
 import { esc, pageTitle, renderGids, renderNav, renderPage, shellStatus } from "./src/render.js";
 import {
   VIDEO_PATH,
+  VIDEO_WEBM,
   bootMessage,
   compareFullNotice,
   moveIndex,
@@ -392,7 +393,7 @@ function showUpdate() {
 async function refreshVideoCache() {
   if (!("caches" in window)) return;
   try {
-    state.videoCached = Boolean(await caches.match(VIDEO_PATH));
+    state.videoCached = Boolean(await caches.match(VIDEO_PATH) || await caches.match(VIDEO_WEBM));
   } catch {
     state.videoCached = false;
   }

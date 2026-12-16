@@ -16,7 +16,9 @@ const types = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
+  ".avif": "image/avif",
   ".mp4": "video/mp4",
+  ".webm": "video/webm",
   ".woff2": "font/woff2",
   ".webmanifest": "application/manifest+json",
 };
@@ -61,7 +63,7 @@ async function resolve(pathname) {
 
 function cacheControl(path) {
   const ext = extname(path);
-  if ([".jpg", ".jpeg", ".png", ".svg", ".woff2", ".webp", ".mp4"].includes(ext)) return "public, max-age=604800";
+  if ([".jpg", ".jpeg", ".png", ".svg", ".woff2", ".webp", ".avif", ".mp4", ".webm"].includes(ext)) return "public, max-age=604800";
   return "no-cache";
 }
 

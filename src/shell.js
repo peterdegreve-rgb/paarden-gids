@@ -5,9 +5,10 @@ import { compareWord, product } from "./product.js";
 
 export const TEXT_SIZES = ["klein", "gewoon", "groot"];
 export const VIDEO_PATH = "/horses/weide.mp4";
+export const VIDEO_WEBM = "/horses/weide.webm";
 // Bump this when the cached shell files change. The installing worker writes
 // only this cache. The previous cache stays until the child opens the update.
-export const CACHE_NAME = "paarden-gids-shell-v6";
+export const CACHE_NAME = "paarden-gids-shell-v7";
 
 export const shellCopy = {
   offlineBanner:
@@ -66,8 +67,18 @@ const WIDE_PHOTOS = new Set([
 ]);
 
 export function photoSize(src) {
-  if (WIDE_PHOTOS.has(String(src))) return { width: 1792, height: 1008 };
+  const name = String(src).replace(/\.(webp|avif|jpe?g)$/i, ".jpg");
+  if (WIDE_PHOTOS.has(name)) return { width: 1792, height: 1008 };
   return { width: 1728, height: 1152 };
+}
+
+// Same picture, two widths. The wider file keeps the original pixel size.
+export function photoSet(src) {
+  const file = String(src);
+  const stem = file.replace(/\.jpe?g$/i, "");
+  const full = photoSize(file).width;
+  const half = Math.round(full / 2 / 2) * 2;
+  return { stem, full, half };
 }
 
 export function nearestHotspot(points, x, y) {
@@ -192,7 +203,8 @@ export function needsNetwork(href, base) {
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") return false;
   if (url.origin !== here.origin) return true;
-  return url.pathname.endsWith(".mp4") && url.pathname !== VIDEO_PATH;
+  if (url.pathname === VIDEO_PATH || url.pathname === VIDEO_WEBM) return false;
+  return url.pathname.endsWith(".mp4") || url.pathname.endsWith(".webm");
 }
 
 export function mainPhotoUrls(value) {
