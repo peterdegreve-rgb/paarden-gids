@@ -1,0 +1,27 @@
+{
+  "formaat": "paarden-gids-rassen",
+  "versie": 1,
+  "rassen": [
+    {
+      "slug": "voorbeeld-slug",
+      "name": "Voorbeeldnaam",
+      "english": "Example name",
+      "regions": ["België"],
+      "origin": "Vervang door de herkomst.",
+      "size": "middel",
+      "height": "000–000 cm",
+      "weight": "000–000 kg",
+      "colors": "Vervang door de kleuren.",
+      "colorTags": ["vos"],
+      "temperament": "Vervang door het karakter.",
+      "tempTag": "rustig",
+      "uses": "Vervang door het gebruik.",
+      "useTags": ["vrije tijd"],
+      "summary": "Vervang deze zin. Dit is geen raspagina.",
+      "paragraphs": ["Vervang deze alinea. Dit is geen raspagina."],
+      "anecdotes": ["Vervang dit verhaal. Dit is geen raspagina."],
+      "facts": ["Vervang dit weetje. Dit is geen raspagina."],
+      "imageAlt": "Beschrijf de foto in een korte zin."
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 // Shell rules only: search, filters, sort, compare, suggestions.
 // Breed words stay in content/site.json.
 
+import { product } from "./product.js";
+
 export const EMPTY_FILTERS = {
   q: "",
   ras: "",
@@ -92,17 +94,17 @@ export function relatedBreeds(breed, breeds, limit = 3) {
     .map((item) => item.other);
 }
 
-export function toggleCompare(current, slug, max = 2) {
+export function toggleCompare(current, slug, max = product.compareMax) {
   const list = current.filter(Boolean);
   if (list.includes(slug)) return { list: list.filter((item) => item !== slug), rejected: false };
   if (list.length >= max) return { list, rejected: true };
   return { list: [...list, slug], rejected: false };
 }
 
-export function normalizeCompare(value) {
-  if (Array.isArray(value)) return value.filter((item) => typeof item === "string").slice(0, 2);
+export function normalizeCompare(value, max = product.compareMax) {
+  if (Array.isArray(value)) return value.filter((item) => typeof item === "string").slice(0, max);
   if (value && typeof value === "object" && Array.isArray(value.list)) {
-    return value.list.filter((item) => typeof item === "string").slice(0, 2);
+    return value.list.filter((item) => typeof item === "string").slice(0, max);
   }
   return [];
 }

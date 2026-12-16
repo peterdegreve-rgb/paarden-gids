@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "test": "node --test tests/"
+    "test": "node --test tests/shell.test.mjs tests/import.test.mjs",
+    "validate": "node tools/validate-import.mjs content/import.example.json && node tools/validate-import.mjs content/site.json --fotos"
   }
 }
