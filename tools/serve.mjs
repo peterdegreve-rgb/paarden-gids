@@ -2,6 +2,7 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { createGzip } from "node:zlib";
 import { videoRangePlan } from "../src/shell.js";
 
 const root = join(import.meta.dirname, "..");
@@ -67,6 +68,14 @@ function cacheControl(path) {
   return "no-cache";
 }
 
+const COMPRESS = new Set([".html", ".js", ".css", ".json", ".svg", ".webmanifest", ".txt"]);
+
+function wantsGzip(req, path) {
+  if (req.headers.range) return false;
+  if (!COMPRESS.has(extname(path))) return false;
+  return String(req.headers["accept-encoding"] || "").includes("gzip");
+}
+
 async function send(req, res, path, type) {
   const info = await stat(path);
   const range = req.headers.range;
@@ -91,6 +100,20 @@ async function send(req, res, path, type) {
       return;
     }
     createReadStream(path, { start: plan.start, end: plan.end }).pipe(res);
+    return;
+  }
+  if (wantsGzip(req, path)) {
+    res.writeHead(200, {
+      "Content-Type": type,
+      "Content-Encoding": "gzip",
+      "Vary": "Accept-Encoding",
+      "Cache-Control": cacheControl(path),
+    });
+    if (req.method === "HEAD") {
+      res.end();
+      return;
+    }
+    createReadStream(path).pipe(createGzip()).pipe(res);
     return;
   }
   res.writeHead(200, {

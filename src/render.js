@@ -74,22 +74,25 @@ function compareButton(breed, compare) {
   </button>`;
 }
 
-function breedCard(breed, state, { actions = true } = {}) {
+function breedCard(breed, state, { actions = true, eager = false } = {}) {
   const href = `/rassen${filtersToQuery({ ...state.filters, ras: breed.slug })}`;
-  const english = showListEnglish(state.englishNames) && breed.english ? `<p class="en" lang="en">${esc(breed.english)}</p>` : "";
+  const englishOn = showListEnglish(state.englishNames) && breed.english;
+  const english = englishOn ? `<p class="en" id="en-${esc(breed.slug)}" lang="en">${esc(breed.english)}</p>` : "";
   const nameId = `naam-${breed.slug}`;
   const sizeId = `maat-${breed.slug}`;
+  const originId = `herkomst-${breed.slug}`;
   const summaryId = `kort-${breed.slug}`;
+  const labelled = [nameId, sizeId, englishOn ? `en-${breed.slug}` : "", originId, summaryId].filter(Boolean).join(" ");
   return `<article class="card">
-    <a class="card-link" href="${esc(href)}" aria-labelledby="${esc(nameId)} ${esc(sizeId)} ${esc(summaryId)}">
-      ${photo(`/horses/${breed.slug}.jpg`, breed.imageAlt)}
+    <a class="card-link" href="${esc(href)}" aria-labelledby="${esc(labelled)}">
+      ${photo(`/horses/${breed.slug}.jpg`, breed.imageAlt, { eager, sizes: "(min-width: 1100px) 24rem, (min-width: 700px) 46vw, 92vw" })}
       <div class="card-body">
         <div class="card-title">
           <h2 id="${esc(nameId)}">${esc(breed.name)}</h2>
           <span class="size" id="${esc(sizeId)}">${esc(state.site.sizeLabels[breed.size] ?? breed.size)}</span>
         </div>
         ${english}
-        <p class="origin">${esc(breed.origin)}</p>
+        <p class="origin" id="${esc(originId)}">${esc(breed.origin)}</p>
         <p class="summary" id="${esc(summaryId)}">${esc(breed.summary)}</p>
       </div>
     </a>
@@ -132,7 +135,7 @@ function rassenPage(state) {
   const suggestions = found.length === 0 ? breedSuggestions(site.breeds, filters.q) : [];
   const guide = filters.q.trim().length >= 2 ? searchGuide(site, filters.q) : [];
   const results = found.length
-    ? `<ul class="cards">${found.map((item) => `<li>${breedCard(item, state)}</li>`).join("")}</ul>`
+    ? `<ul class="cards">${found.map((item, index) => `<li>${breedCard(item, state, { eager: index < 4 })}</li>`).join("")}</ul>`
     : `<div class="empty"><p>${esc(copy.rassen.empty)}</p>
         ${suggestions.length ? `<p>Bedoelde je ${suggestions.map((item) => `<a class="text-link" href="/rassen?ras=${esc(item.slug)}">${esc(item.name)}</a>`).join(", ")}?</p>` : ""}
         <p>${esc(shellCopy.emptyRassenNext)}</p>
@@ -289,7 +292,7 @@ function mapPage(state) {
   const sorted = selected ? filterBreeds(found, emptyFilters(), state.site.regionOrder) : [];
   const list = selected
     ? sorted.length
-      ? `<ul class="cards">${sorted.map((breed) => `<li>${breedCard(breed, state)}</li>`).join("")}</ul>`
+      ? `<ul class="cards">${sorted.map((breed, index) => `<li>${breedCard(breed, state, { eager: index < 4 })}</li>`).join("")}</ul>`
       : `<div class="empty"><p>${esc(shellCopy.emptyRegion)}</p></div>`
     : `<div class="empty"><p>${esc(shellCopy.emptyMap)}</p><p>${esc(shellCopy.emptyMapNext)}</p></div>`;
   return `<div class="map-page">${header("Kaart", "Kies een streek", "Tik een streek. Je ziet de rassen die de gids daarbij zet.")}
