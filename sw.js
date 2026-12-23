@@ -6,7 +6,7 @@
 import { product } from "./src/product.js";
 import { CACHE_NAME, VIDEO_PATH, VIDEO_WEBM, mainPhotoUrls, photoSet, shellCopy, videoRangePlan } from "./src/shell.js";
 
-const CACHE = "paarden-gids-shell-v7";
+const CACHE = "paarden-gids-shell-v8";
 if (CACHE !== CACHE_NAME) throw new Error("cache-name");
 const SHELL = [
   "/",
@@ -62,6 +62,8 @@ self.addEventListener("activate", (event) => {
       const keys = await caches.keys();
       await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
       await self.clients.claim();
+      // Photos and the meadow clip wait until the first screen is usable.
+      await new Promise((resolve) => setTimeout(resolve, 1400));
       await fillMedia();
     })(),
   );
@@ -227,7 +229,9 @@ function offlineDocument() {
     <p>Naslagwerk</p>
     <h1>${product.homeTitle}</h1>
     <p>${shellCopy.swOffline}</p>
+    <p>${shellCopy.offlineLoad}</p>
     <p><button type="button" onclick="location.reload()">${shellCopy.retry}</button></p>
+    <p><a href="/">${shellCopy.toStart}</a></p>
   </main>
 </body>
 </html>`;
@@ -242,9 +246,18 @@ function missing(request) {
   if (request.destination === "image" || /\.(jpe?g|webp|avif)$/.test(path)) {
     return new Response("", { status: 504, statusText: "offline" });
   }
-  return new Response("Niet op deze tablet.", {
+  if (request.destination === "document" || request.mode === "navigate" || path.endsWith(".html") || path === "/") {
+    return offlineDocument();
+  }
+  if (path.endsWith(".json")) {
+    return new Response(JSON.stringify({ offline: true, bericht: shellCopy.offlineLoad }), {
+      status: 504,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+  return new Response(shellCopy.offlineLoad, {
     status: 504,
-    headers: { "Content-Type": "text/plain; charset=utf-8" },
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
   });
 }
 

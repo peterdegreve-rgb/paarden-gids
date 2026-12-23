@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="format-detection" content="telephone=no">
   <title>Alles over paarden</title>
   <meta name="description" content="Een rustig naslagwerk over paardenrassen, beroepen, legendes, beroemde paarden en verzorging.">
   <meta name="theme-color" content="#f3eee4">
@@ -17,7 +18,13 @@
   <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/app.css">
   <link rel="modulepreload" href="/app.js" crossorigin>
-  <link rel="preload" href="/content/site.json" as="fetch" crossorigin>
+  <link rel="preload" href="/content/site.json" as="fetch" crossorigin fetchpriority="high">
+  <link rel="modulepreload" href="/src/logic.js" crossorigin>
+  <link rel="modulepreload" href="/src/store.js" crossorigin>
+  <link rel="modulepreload" href="/src/copy.js" crossorigin>
+  <link rel="modulepreload" href="/src/render.js" crossorigin>
+  <link rel="modulepreload" href="/src/shell.js" crossorigin>
+  <link rel="modulepreload" href="/src/product.js" crossorigin>
   <script>
     try {
       var saved = JSON.parse(localStorage.getItem("paarden-gids-voorkeur") || "null");
@@ -25,7 +32,22 @@
         document.documentElement.dataset.text = saved.textSize;
       }
     } catch (e) {}
+    if (location.pathname === "/" || location.pathname === "/index.html") {
+      var hero = document.createElement("link");
+      hero.rel = "preload";
+      hero.as = "image";
+      hero.type = "image/avif";
+      hero.setAttribute("imagesrcset", "/horses/weide-896.avif 896w, /horses/weide.avif 1792w");
+      hero.setAttribute("imagesizes", "(min-width: 960px) 46vw, 92vw");
+      hero.fetchPriority = "high";
+      document.head.appendChild(hero);
+    }
   </script>
+  <style>
+    html { background: #f3eee4; color: #1c1915; }
+    body { margin: 0; font: 18px/1.55 "Segoe UI", sans-serif; }
+    .loading, .noscript { max-width: 38rem; }
+  </style>
   <meta property="og:title" content="Alles over paarden">
   <meta property="og:image" content="/og.jpg">
 </head>
@@ -41,9 +63,9 @@
     </div>
     <div class="type-size" role="radiogroup" aria-labelledby="tekst-label" data-keys="tab">
       <span class="type-size-label" id="tekst-label">Tekst</span>
-      <button type="button" id="text-klein" role="radio" data-action="text-size" data-size="klein" data-focus-key="text-klein" aria-checked="false" tabindex="-1" aria-label="Kleine tekst"><span aria-hidden="true" class="aa aa-s">A</span></button>
-      <button type="button" id="text-gewoon" role="radio" data-action="text-size" data-size="gewoon" data-focus-key="text-gewoon" aria-checked="true" tabindex="0" aria-label="Gewone tekst"><span aria-hidden="true" class="aa aa-m">A</span></button>
-      <button type="button" id="text-groot" role="radio" data-action="text-size" data-size="groot" data-focus-key="text-groot" aria-checked="false" tabindex="-1" aria-label="Grote tekst"><span aria-hidden="true" class="aa aa-l">A</span></button>
+      <button type="button" id="text-klein" role="radio" data-action="text-size" data-size="klein" data-focus-key="text-klein" aria-checked="false" tabindex="-1" aria-label="A, kleine tekst"><span aria-hidden="true" class="aa aa-s">A</span></button>
+      <button type="button" id="text-gewoon" role="radio" data-action="text-size" data-size="gewoon" data-focus-key="text-gewoon" aria-checked="true" tabindex="0" aria-label="A, gewone tekst"><span aria-hidden="true" class="aa aa-m">A</span></button>
+      <button type="button" id="text-groot" role="radio" data-action="text-size" data-size="groot" data-focus-key="text-groot" aria-checked="false" tabindex="-1" aria-label="A, grote tekst"><span aria-hidden="true" class="aa aa-l">A</span></button>
     </div>
     <button type="button" class="btn btn-line" id="gids-open" aria-haspopup="dialog" aria-controls="gids" aria-expanded="false">In de gids</button>
   </header>

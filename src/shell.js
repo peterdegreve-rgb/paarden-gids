@@ -8,7 +8,7 @@ export const VIDEO_PATH = "/horses/weide.mp4";
 export const VIDEO_WEBM = "/horses/weide.webm";
 // Bump this when the cached shell files change. The installing worker writes
 // only this cache. The previous cache stays until the child opens the update.
-export const CACHE_NAME = "paarden-gids-shell-v7";
+export const CACHE_NAME = "paarden-gids-shell-v8";
 
 export const shellCopy = {
   offlineBanner:
@@ -25,6 +25,9 @@ export const shellCopy = {
   retry: "Opnieuw proberen",
   pageFailTitle: "Deze bladzijde kon niet openen.",
   pageFail: "De rest van de gids staat nog klaar. Ga naar de start, of probeer deze bladzijde opnieuw.",
+  offlineLoadTitle: "Dit kon offline niet laden.",
+  offlineLoad:
+    "De gids heeft dit stuk nog niet op de tablet. De rest die al bewaard is, kun je blijven lezen. Ga later online, open de gids één keer, en probeer het daarna opnieuw.",
   toStart: "Naar de start",
   photoTitle: "Foto niet geladen",
   photoRetry: "Probeer de foto opnieuw",
@@ -260,4 +263,33 @@ export function videoRangePlan(total, header) {
 export function bootMessage(online) {
   const why = online ? shellCopy.bootOnline : shellCopy.bootOffline;
   return `${shellCopy.bootTitle} ${why} ${shellCopy.bootNext}`;
+}
+
+export const MAIN_SWIPE = ["/", "/rassen", "/kaart", "/vergelijk", "/favorieten"];
+
+// Horizontal swipe between the five main tabs. Vertical scrolls, edge swipes
+// and short moves stay with the page, so a child is never trapped.
+export function swipeTarget(path, dx, dy, { blocked = false, edge = false } = {}) {
+  if (blocked || edge) return null;
+  const x = Number(dx) || 0;
+  const y = Number(dy) || 0;
+  if (Math.abs(x) < 72) return null;
+  if (Math.abs(x) < Math.abs(y) * 1.35) return null;
+  const index = MAIN_SWIPE.indexOf(path);
+  if (index < 0) return null;
+  if (x < 0 && index < MAIN_SWIPE.length - 1) return MAIN_SWIPE[index + 1];
+  if (x > 0 && index > 0) return MAIN_SWIPE[index - 1];
+  return null;
+}
+
+export function swipeBlockedTarget(node) {
+  if (!node || typeof node.closest !== "function") return false;
+  return Boolean(
+    node.closest("input, select, textarea, video, dialog, .cmp-scroll, .chips, .body-map, .search-row, .slot"),
+  );
+}
+
+export function offlineLoadMessage(online) {
+  if (online) return `${shellCopy.pageFailTitle} ${shellCopy.pageFail}`;
+  return `${shellCopy.offlineLoadTitle} ${shellCopy.offlineLoad}`;
 }

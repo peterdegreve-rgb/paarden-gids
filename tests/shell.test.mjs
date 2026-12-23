@@ -16,6 +16,8 @@ import {
   CACHE_NAME,
   VIDEO_PATH,
   bootMessage,
+  offlineLoadMessage,
+  swipeTarget,
   byteRange,
   compareLabel,
   mainPhotoUrls,
@@ -222,6 +224,7 @@ test("shell colours stay light and readable", async () => {
   assert.match(css, /prefers-contrast:\s*more/);
   assert.match(css, /forced-colors:\s*active/);
   assert.match(css, /background:\s*Highlight/);
+  assert.match(css, /height:\s*auto/);
   assert.match(css, /safe-area-inset-left/);
   assert.match(css, /safe-area-inset-top/);
   assert.match(css, /grid-template-areas:\s*"brand gids" "type type"/);
@@ -370,7 +373,7 @@ test("the meadow recording is cached, and no other video is added", async () => 
   assert.match(sw, /endsWith\("\.mp4"\)/);
   assert.match(sw, /VIDEO_WEBM/);
   assert.match(sw, /\.avif/);
-  assert.equal(CACHE_NAME, "paarden-gids-shell-v7");
+  assert.equal(CACHE_NAME, "paarden-gids-shell-v8");
   assert.equal(shellCopy.bootNext.includes("altijd"), false);
   assert.equal(shellCopy.swOffline.includes("altijd"), false);
   assert.match(shellCopy.bootNext, /zodra ze op de tablet staat/);
@@ -475,7 +478,10 @@ test("photos keep their real size and the player rejects a bad range", () => {
   assert.match(home, /sizes="/);
   assert.match(home, /fetchpriority="high"/);
   const list = renderPage(state({ path: "/rassen" }));
-  assert.match(list, /src="\/horses\/ardenner\.jpg"[^>]*width="1728"[^>]*loading="lazy"/);
+  assert.match(list, /src="\/horses\/ardenner\.jpg"[^>]*width="1728"[^>]*loading="eager"/);
+  assert.match(list, /aria-labelledby="naam-ardenner maat-ardenner herkomst-ardenner kort-ardenner"/);
+  const later = [...list.matchAll(/<img\b[^>]*>/g)].map((match) => match[0]);
+  assert.ok(later.some((tag) => tag.includes('loading="lazy"')));
   assert.equal(list.includes('fetchpriority="low"'), false);
   assert.deepEqual(videoRangePlan(1000, null), { status: 200, start: 0, end: 999, total: 1000 });
   assert.deepEqual(videoRangePlan(1000, "bytes=0-99"), { status: 206, start: 0, end: 99, total: 1000 });
@@ -554,6 +560,11 @@ test("tablet shell keeps large targets and shows the swipe line only when needed
   assert.match(css, /#offline, #update, #link-note \{ flex-shrink: 0; \}/);
   assert.equal(css.includes("margin-top: 5.5rem"), false);
   assert.match(html, /modulepreload/);
+  assert.match(html, /src\/render\.js/);
+  assert.match(html, /weide-896\.avif/);
+  assert.equal(html.includes("user-scalable=no"), false);
+  assert.equal(html.includes("maximum-scale"), false);
+  assert.match(html, /aria-label="A, kleine tekst"/);
   assert.match(html, /fonts\/source-sans-3\.woff2/);
   assert.match(html, /fonts\/fraunces\.woff2/);
   assert.match(html, /class="brand-title"/);

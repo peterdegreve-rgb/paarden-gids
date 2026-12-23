@@ -11,10 +11,13 @@ import {
   needsNetwork,
   normalizeTextSize,
   offlineBanner,
+  offlineLoadMessage,
   photoMessage,
   photosFail,
   savedStatus,
   shellCopy,
+  swipeBlockedTarget,
+  swipeTarget,
   textSizeStatus,
 } from "./src/shell.js";
 import { createStore } from "./src/store.js";
@@ -61,18 +64,20 @@ function readLocation() {
 
 function errorHtml() {
   const online = navigator.onLine;
-  return `<div class="empty">
-    <h1>${esc(shellCopy.bootTitle)}</h1>
+  return `<div class="empty offline-load">
+    <h1>${esc(online ? shellCopy.bootTitle : shellCopy.offlineLoadTitle)}</h1>
     <p>${esc(online ? shellCopy.bootOnline : shellCopy.bootOffline)}</p>
-    <p>${esc(shellCopy.bootNext)}</p>
+    <p>${esc(online ? shellCopy.bootNext : shellCopy.offlineLoad)}</p>
+    <p><a class="text-link" href="/">${esc(shellCopy.toStart)}</a></p>
     <button type="button" class="btn btn-moss" data-action="retry">${esc(shellCopy.retry)}</button>
   </div>`;
 }
 
 function pageFailHtml() {
-  return `<div class="empty">
-    <h1>${esc(shellCopy.pageFailTitle)}</h1>
-    <p>${esc(shellCopy.pageFail)}</p>
+  const online = navigator.onLine;
+  return `<div class="empty offline-load">
+    <h1>${esc(online ? shellCopy.pageFailTitle : shellCopy.offlineLoadTitle)}</h1>
+    <p>${esc(online ? shellCopy.pageFail : shellCopy.offlineLoad)}</p>
     <p><a class="text-link" href="/">${esc(shellCopy.toStart)}</a></p>
     <button type="button" class="btn btn-line" data-action="retry">${esc(shellCopy.retry)}</button>
   </div>`;
@@ -142,7 +147,7 @@ function paint({ scroll = "keep", focusKey = null, status = null } = {}) {
     else main.innerHTML = renderPage(state);
   } catch {
     main.innerHTML = pageFailHtml();
-    say(`${shellCopy.pageFailTitle} ${shellCopy.pageFail}`, { urgent: true });
+    say(offlineLoadMessage(navigator.onLine), { urgent: true });
     return;
   }
   const nav = document.querySelector("#tabbar");
@@ -723,7 +728,9 @@ async function boot() {
   try {
     const response = await fetch("/content/site.json");
     if (!response.ok) throw new Error(String(response.status));
-    state.site = await response.json();
+    const payload = await response.json();
+    if (!payload || payload.offline || !Array.isArray(payload.breeds)) throw new Error("offline");
+    state.site = payload;
     const stored = store.read();
     state.saved = stored.saved;
     state.answers = stored.answers;
@@ -751,7 +758,7 @@ function watchUpdates() {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadController) {
       hadController = true;
-      navigator.serviceWorker.controller?.postMessage({ type: "warm-cache" });
+      scheduleWarmCache();
       return;
     }
     location.reload();
@@ -785,10 +792,69 @@ function watchUpdates() {
     reg.addEventListener("updatefound", () => arm(reg.installing));
     if (reg.waiting && navigator.serviceWorker.controller) showUpdate();
     else if (reg.waiting) reg.waiting.postMessage({ type: "skip-waiting" });
-    reg.active?.postMessage({ type: "warm-cache" });
+    scheduleWarmCache(reg);
     reg.update().catch(() => {});
     return refreshVideoCache();
   }).catch(() => {});
 }
+
+function scheduleWarmCache(reg) {
+  const send = () => {
+    const worker = reg?.active || navigator.serviceWorker.controller;
+    worker?.postMessage({ type: "warm-cache" });
+  };
+  if ("requestIdleCallback" in window) window.requestIdleCallback(send, { timeout: 2200 });
+  else window.setTimeout(send, 1400);
+}
+
+let swipeStart = null;
+document.addEventListener(
+  "touchstart",
+  (event) => {
+    if (event.touches.length !== 1) {
+      swipeStart = null;
+      return;
+    }
+    const touch = event.touches[0];
+    const target = event.target instanceof Element ? event.target : null;
+    swipeStart = {
+      x: touch.clientX,
+      y: touch.clientY,
+      t: Date.now(),
+      blocked: dialog.open || swipeBlockedTarget(target),
+      edge: touch.clientX < 28 || touch.clientX > window.innerWidth - 28,
+    };
+  },
+  { passive: true },
+);
+document.addEventListener(
+  "touchend",
+  (event) => {
+    if (!swipeStart || event.changedTouches.length !== 1) {
+      swipeStart = null;
+      return;
+    }
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - swipeStart.x;
+    const dy = touch.clientY - swipeStart.y;
+    const elapsed = Date.now() - swipeStart.t;
+    const blocked = swipeStart.blocked;
+    const edge = swipeStart.edge;
+    swipeStart = null;
+    if (elapsed > 700) return;
+    const swipePath = state.path === "/rassen" && state.filters.ras ? "" : state.path;
+    const next = swipeTarget(swipePath, dx, dy, { blocked, edge });
+    if (!next) return;
+    go(next);
+  },
+  { passive: true },
+);
+document.addEventListener(
+  "touchcancel",
+  () => {
+    swipeStart = null;
+  },
+  { passive: true },
+);
 
 boot();
