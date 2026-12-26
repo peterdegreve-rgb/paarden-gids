@@ -3,6 +3,7 @@ import {
   breedSuggestions,
   filterBreeds,
   filtersToQuery,
+  quizForMode,
   relatedBreeds,
   searchGuide,
   slugId,
@@ -156,6 +157,7 @@ function rassenPage(state) {
           <input id="filter-zoek" type="search" enterkeyhint="search" autocomplete="off" value="${esc(filters.q)}" placeholder="${esc(copy.rassen.searchPlaceholder)}" aria-controls="ras-lijst" aria-describedby="ras-count">
         </div>
         ${groups}
+        <p><button type="button" class="btn btn-moss" data-action="surprise" data-focus-key="surprise">Verras me</button></p>
         ${
           product.englishNames.list === "switch"
             ? `<label class="switch">
@@ -198,6 +200,7 @@ function detailPage(state, breed) {
     </div>
     ${state.notice ? `<p class="notice" role="status">${esc(state.notice)}</p>` : ""}
     <figure class="hero-photo">${photo(`/horses/${breed.slug}.jpg`, breed.imageAlt, { eager: true })}</figure>
+    ${creditLine(state.site, breed.slug)}
     <dl class="stats">${stats}</dl>
     <section class="prose"><h2>${esc(copy.rassen.shortTitle)}</h2>${paras(breed.paragraphs)}</section>
     <section><h2>${esc(copy.rassen.storiesTitle)}</h2><ul class="notes">${breed.anecdotes.map((item) => `<li>${esc(item)}</li>`).join("")}</ul></section>
@@ -276,6 +279,46 @@ function emptyFilters() {
   return { q: "", ras: "", streek: "", grootte: "", gebruik: "", kleur: "", karakter: "" };
 }
 
+function creditLine(site, slug) {
+  const credit = site.credits?.[slug];
+  if (!credit) return "";
+  return `<p class="credit">Foto: ${esc(credit.photographer)}. ${esc(credit.license)}. <a class="text-link" href="${esc(credit.source)}">Bron op Wikimedia Commons</a>.</p>`;
+}
+
+function worldMap(state) {
+  const pins = state.site.mapPins ?? {};
+  const selected = state.mapPin || "";
+  const dots = state.site.breeds
+    .map((breed) => {
+      const pin = pins[breed.slug];
+      if (!pin) return "";
+      const on = selected === breed.slug;
+      return `<button type="button" class="map-pin ${on ? "map-pin-on" : ""}" style="left:${Number(pin.x)}%;top:${Number(pin.y)}%" data-action="map-pin" data-value="${esc(breed.slug)}" data-focus-key="pin-${esc(breed.slug)}" aria-pressed="${on ? "true" : "false"}" aria-label="${esc(breed.name)}, ${esc(breed.origin)}"></button>`;
+    })
+    .join("");
+  const breed = selected ? state.site.breeds.find((item) => item.slug === selected) : null;
+  const note = breed
+    ? `<p class="map-note"><a class="text-link" href="/rassen?ras=${esc(breed.slug)}">${esc(breed.name)}</a> · ${esc(breed.origin)}</p>`
+    : `<p class="map-note">Tik een stip. Elke stip staat bij de herkomst van het ras.</p>`;
+  return `<figure class="world-map">
+    <svg viewBox="0 0 360 180" role="img" aria-labelledby="wereld-titel">
+      <title id="wereld-titel">Eenvoudige wereldkaart met de herkomst van de rassen</title>
+      <rect width="360" height="180" fill="#d7e4ea"></rect>
+      <path d="M16 26 L52 20 L96 28 L108 46 L86 64 L48 72 L22 58 L12 40 Z" fill="#c5d5b8"></path>
+      <path d="M98 76 L124 72 L140 94 L134 132 L116 150 L100 128 L94 100 Z" fill="#c5d5b8"></path>
+      <path d="M158 22 L168 20 L172 28 L164 32 Z" fill="#c5d5b8"></path>
+      <path d="M164 26 L176 24 L180 36 L170 40 L162 34 Z" fill="#c5d5b8"></path>
+      <path d="M176 24 L214 22 L228 36 L220 56 L196 64 L176 52 L168 38 Z" fill="#c5d5b8"></path>
+      <path d="M162 60 L200 56 L222 78 L214 116 L188 132 L164 112 L156 82 Z" fill="#c5d5b8"></path>
+      <path d="M220 28 L286 22 L338 34 L346 60 L318 82 L252 88 L220 70 Z" fill="#c5d5b8"></path>
+      <path d="M292 106 L332 102 L340 124 L314 138 L292 126 Z" fill="#c5d5b8"></path>
+    </svg>
+    <div class="map-pins">${dots}</div>
+    <figcaption>Links Amerika, rechts Azië en Australië. De kaart is eenvoudig: de stip toont de streek, niet de wei.</figcaption>
+    ${note}
+  </figure>`;
+}
+
 function mapPage(state) {
   const order = state.site.regionOrder;
   const selected = state.filters.streek;
@@ -295,8 +338,8 @@ function mapPage(state) {
       ? `<ul class="cards">${sorted.map((breed, index) => `<li>${breedCard(breed, state, { eager: index < 4 })}</li>`).join("")}</ul>`
       : `<div class="empty"><p>${esc(shellCopy.emptyRegion)}</p></div>`
     : `<div class="empty"><p>${esc(shellCopy.emptyMap)}</p><p>${esc(shellCopy.emptyMapNext)}</p></div>`;
-  return `<div class="map-page">${header("Kaart", "Kies een streek", "Tik een streek. Je ziet de rassen die de gids daarbij zet.")}
-    <aside class="open-q"><p><strong>Nog te vragen aan Fien.</strong> Dit is een keuzescherm van de streken die al in de gids staan. Een wereldkaart met een stip per ras is er nog niet.</p></aside>
+  return `<div class="map-page">${header("Kaart", "Kies een streek of een stip", "Tik een streek, of tik een stip op de wereldkaart. Je ziet de rassen die de gids daarbij zet.")}
+    ${worldMap(state)}
     <div class="map-layout">
       <div class="atlas" role="group" aria-label="Streken" data-keys="move">${buttons}</div>
       <div class="results">${list}</div>
@@ -574,7 +617,55 @@ function bodyPage(state) {
       </svg>
       <figcaption>${esc(copy.body.diagramCaption)}</figcaption>
     </figure>
-    <section><h2>${esc(copy.body.hoofTitle)}</h2><dl class="stats">${hoof}</dl></section>`;
+    <section><h2>${esc(copy.body.hoofTitle)}</h2><dl class="stats">${hoof}</dl></section>
+    ${sensesSection(state)}`;
+}
+
+function sensesSection(state) {
+  const items = state.site.senses ?? [];
+  if (!items.length) return "";
+  return `<section class="senses"><h2>Zintuigen-overzicht</h2>
+    <ul class="sense-grid">${items.map((item) => `<li><h3>${esc(item.title)}</h3><p>${esc(item.text)}</p></li>`).join("")}</ul>
+  </section>`;
+}
+
+function uitrustingPage(state) {
+  const data = state.site.uitrusting;
+  const cat = state.gearCat || "";
+  const cats = [
+    ["", "Alles"],
+    ["hoofd", "Hoofd"],
+    ["zadel", "Zadel"],
+    ["benen", "Benen"],
+    ["stal", "Stal"],
+    ["veilig", "Veiligheid"],
+  ];
+  const chips = cats
+    .map(([id, label]) => {
+      const on = cat === id;
+      return `<button type="button" class="chip ${on ? "chip-on" : ""}" data-action="gear" data-value="${esc(id)}" data-focus-key="gear-${esc(id || "alles")}" aria-pressed="${on ? "true" : "false"}">${esc(label)}</button>`;
+    })
+    .join("");
+  const items = (data.items ?? []).filter((item) => !cat || item.cat === cat);
+  return `${header("Uitrusting", "Wat je nodig hebt om te rijden", data.lede)}
+    <div class="chips" role="group" aria-label="Soorten uitrusting" data-keys="move">${chips}</div>
+    <ul class="gear-grid">${items.map((item) => `<li><h2>${esc(item.title)}</h2><p>${esc(item.text)}</p></li>`).join("")}</ul>
+    <section class="chapter"><h2>Veiligheidsregels</h2><ul class="notes">${data.rules.map((rule) => `<li>${esc(rule)}</li>`).join("")}</ul></section>`;
+}
+
+function disciplinesPage(state) {
+  const items = (state.site.disciplines ?? [])
+    .map((item) => {
+      const links = item.breeds
+        .map((slug) => state.site.breeds.find((breed) => breed.slug === slug))
+        .filter(Boolean)
+        .map((breed) => `<a class="text-link" href="/rassen?ras=${esc(breed.slug)}">${esc(breed.name)}</a>`)
+        .join(", ");
+      return `<li id="${esc(item.id)}"><h2>${esc(item.title)}</h2><p>${esc(item.text)}</p><p class="origin">Rassen in deze gids: ${links}</p></li>`;
+    })
+    .join("");
+  return `${header("Disciplines", "Wat je met een paard kunt doen", "Elke discipline vraagt iets anders van paard en ruiter. Bij elke sport staan twee of drie rassen uit deze gids.")}
+    <ul class="discipline-list">${items}</ul>`;
 }
 
 function factsPage(state) {
@@ -593,11 +684,16 @@ function glossaryPage(state) {
 }
 
 function quizPage(state) {
-  const quiz = state.site.quiz;
+  const mode = state.quizMode === "kort" ? "kort" : "alle";
+  const quiz = quizForMode(state.site.quiz, mode);
   const total = quiz.length;
   const index = Math.min(state.quizIndex, total);
   const done = index >= total;
   const correct = quiz.filter((item) => state.answers[item.id] === item.answer).length;
+  const modes = `<div class="chips" role="group" aria-label="Lengte van de check" data-keys="move">
+    <button type="button" class="chip ${mode === "kort" ? "chip-on" : ""}" data-action="quiz-mode" data-value="kort" data-focus-key="quiz-kort" aria-pressed="${mode === "kort" ? "true" : "false"}">Korte ronde (10 vragen)</button>
+    <button type="button" class="chip ${mode === "alle" ? "chip-on" : ""}" data-action="quiz-mode" data-value="alle" data-focus-key="quiz-alle" aria-pressed="${mode === "alle" ? "true" : "false"}">Alle vragen</button>
+  </div>`;
   const bar = done ? 100 : (index / total) * 100;
   let body;
   if (done) {
@@ -625,6 +721,7 @@ function quizPage(state) {
   }
   const status = done ? copy.quiz.score(correct, total) : copy.quiz.progress(Math.min(index + 1, total), total);
   return `${header(copy.quiz.kicker, copy.quiz.title, copy.quiz.lede)}
+    ${modes}
     <p class="count-row"><span>${esc(status)}</span></p>
     <div class="bar" aria-hidden="true"><span style="width:${bar}%"></span></div>
     ${body}`;
@@ -670,6 +767,10 @@ export function renderPage(state) {
       return chapterPage(copy.history.kicker, copy.history.title, copy.history.lede, state.site.history);
     case "/verzorging":
       return chapterPage(copy.care.kicker, copy.care.title, copy.care.lede, state.site.care);
+    case "/uitrusting":
+      return uitrustingPage(state);
+    case "/disciplines":
+      return disciplinesPage(state);
     case "/weetjes":
       return factsPage(state);
     case "/woorden":
@@ -704,6 +805,8 @@ export function pageTitle(state) {
     "/leven": "Leven en gedrag",
     "/geschiedenis": "Geschiedenis",
     "/verzorging": "Verzorging",
+    "/uitrusting": "Uitrusting",
+    "/disciplines": "Disciplines",
     "/weetjes": "Weetjes",
     "/woorden": "Woordenlijst",
     "/check": "Check",
@@ -755,7 +858,7 @@ export function shellStatus(state) {
     if (part) return part.name;
   }
   if (state.path === "/check") {
-    const quiz = state.site.quiz ?? [];
+    const quiz = quizForMode(state.site.quiz ?? [], state.quizMode === "kort" ? "kort" : "alle");
     const index = Math.min(state.quizIndex ?? 0, quiz.length);
     if (!quiz.length || index >= quiz.length) return copy.quiz.doneTitle;
     const question = quiz[index];

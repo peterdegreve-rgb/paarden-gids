@@ -53,8 +53,8 @@ test("offline load failures stay calm and in Flemish", async () => {
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  assert.equal(CACHE_NAME, "paarden-gids-shell-v8");
-  assert.match(sw, /paarden-gids-shell-v8/);
+  assert.equal(CACHE_NAME, "paarden-gids-shell-v9");
+  assert.match(sw, /paarden-gids-shell-v9/);
   assert.match(sw, /shellCopy\.offlineLoad/);
   assert.match(sw, /offlineDocument/);
   assert.match(app, /offlineLoadTitle/);
@@ -128,6 +128,6 @@ test("the local server keeps routes, MIME types, gzip and meadow ranges", async 
     });
     assert.equal(gz.headers["content-encoding"], "gzip");
     const parsed = JSON.parse(gunzipSync(gz.body).toString("utf8"));
-    assert.equal(parsed.breeds.length, 33);
+    assert.equal(parsed.breeds.length, 44);
   });
 });

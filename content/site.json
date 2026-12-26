@@ -1417,6 +1417,496 @@
         "In de Verenigde Staten worden kuddes beheerd omdat het land ook aan andere dieren en aan mensen toebehoort. Vrij rondlopen is dus geen leven zonder regels."
       ],
       "imageAlt": "Waakse voskleurige mustang in de woestijn"
+    },
+    {
+      "slug": "connemara-pony",
+      "name": "Connemara pony",
+      "english": "Connemara pony",
+      "regions": [
+        "Wereld"
+      ],
+      "origin": "Connemara, Ierland",
+      "size": "klein",
+      "height": "128–148 cm",
+      "weight": "Stevig voor een pony. Een vast rasgewicht staat niet in de standaard.",
+      "colors": "Vaak schimmel, ook zwart, bruin, vos, dun, palomino en crème. Bont is niet toegelaten",
+      "colorTags": [
+        "schimmel",
+        "zwart",
+        "bruin",
+        "vos"
+      ],
+      "temperament": "Hard, intelligent en zeker op de voeten. Een sportpony, geen speelgoed.",
+      "tempTag": "zelfstandig",
+      "uses": "Springen, eventing, dressuur en ponywedstrijden, ook met een lichte volwassene",
+      "useTags": [
+        "sport",
+        "vrije tijd"
+      ],
+      "summary": "De Connemara is de inheemse pony van Ierland. Ze komt uit een ruig kustlandschap en is sterk, sober en verrassend atletisch.",
+      "paragraphs": [
+        "Connemara ligt in het westen van Ierland, in het graafschap Galway. Wind, steen en magere weiden maakten een pony die tegen een stoot kan. In 1923 richtten fokkers de Connemara Pony Breeders’ Society op, om het eigen type te bewaren. Het eerste stamboek verscheen in 1926.",
+        "Volwassen pony’s staan tussen 128 en 148 centimeter. De rug is sterk, de benen zijn stevig, de hoeven hard. Schimmel komt veel voor. Zwart, bruin, vos, dun, palomino en crème horen ook bij de standaard. Bont, dus grote witte en donkere vlakken, mag niet.",
+        "Vandaag springt de Connemara op hoog niveau, ook tegen grotere paarden. Ze loopt dressuur en eventing. Een kind kan erop, een lichte volwassene vaak ook. Hard betekent hier: gemaakt voor weer en werk. Begeleiding blijft nodig."
+      ],
+      "anecdotes": [
+        "Sommige verhalen zeggen dat Spaanse paarden van de Armada de pony verfijnden. Dat blijft een verhaal. Zeker is dat het landschap zelf de pony hard maakte.",
+        "In de negentiende eeuw kruisten mensen de Connemara met andere rassen. Het stamboek kwam er net om het eigen type te redden. Sinds 1964 is dat boek gesloten: er komt geen nieuw buitenbloed meer bij.",
+        "De Belgische rijpony heeft de Connemara als een van haar voorouders. Een Ierse bergpony hielp zo mee aan een Belgische sportpony. Rassen reizen mee met fokkers."
+      ],
+      "facts": [
+        "Connemara is een streek in het westen van Ierland, geen fantasienaam.",
+        "De vereniging van het ras bestaat sinds 1923. Het eerste stamboek is van 1926.",
+        "Bonte vlekken horen niet bij de zuivere Connemara.",
+        "Een Connemara is een pony in maat. Kracht vraagt toch kennis en een volwassene in de buurt."
+      ],
+      "imageAlt": "Grijze Connemara-hengst in galop voor een stenen muur in Ierland"
+    },
+    {
+      "slug": "new-forest-pony",
+      "name": "New Forest pony",
+      "english": "New Forest pony",
+      "regions": [
+        "Wereld"
+      ],
+      "origin": "New Forest, Hampshire, Engeland",
+      "size": "klein",
+      "height": "meestal 122–148 cm",
+      "weight": "Stevig voor een pony. Een vast rasgewicht staat niet in de standaard.",
+      "colors": "Meestal bruin, vos of schimmel. Bont en crème met blauwe ogen zijn niet toegelaten",
+      "colorTags": [
+        "bruin",
+        "vos",
+        "schimmel"
+      ],
+      "temperament": "Vriendelijk, verstandig en zeker in het terrein.",
+      "tempTag": "rustig",
+      "uses": "Rijden voor kinderen en volwassenen, mennen, springen en werk in het bos",
+      "useTags": [
+        "vrije tijd",
+        "sport",
+        "mennen",
+        "natuur"
+      ],
+      "summary": "De New Forest pony hoort bij een open bosgebied in Zuid-Engeland. Ze graast er vrij, maar heeft een eigenaar, en is een sterke rijpony.",
+      "paragraphs": [
+        "De New Forest ligt in Hampshire. Pony’s lopen er al eeuwen. Ze zijn niet helemaal wild: commoners, mensen met graasrecht, bezitten de dieren. Vijf agisters houden toezicht. Elk jaar drijven ze de pony’s bijeen om ze te keuren.",
+        "De maximummaat is 148 centimeter. Een officiële minimummaat is er niet, maar de meeste pony’s zijn minstens ongeveer 122 centimeter. De pony moet sterk en werkbaar zijn, met een schuine schouder en een stevige achterhand. Bruin, vos en schimmel komen het meest voor.",
+        "Kinderen en volwassenen rijden deze pony. Ze ment ook, springt en loopt dressuur. In het bos zelf blijft ze het werkpaard van de commoners: zeker op de voeten, tussen hei, bomen en wegen."
+      ],
+      "anecdotes": [
+        "Elke agister knipt de staart in een eigen patroon. Zo zie je in welk deel van het bos de pony thuishoort. Een staart kan dus een teken zijn, geen mode.",
+        "In 1945 liepen er 571 pony’s in het bos. Later werden het er weer duizenden. Een ras kan krimpen en toch terugkomen als mensen het blijven houden.",
+        "De pony’s en de runderen van de commoners vormden mee het open landschap. Grazen is hier onderhoud, geen toeval."
+      ],
+      "facts": [
+        "Een New Forest pony die buiten loopt, heeft een eigenaar. Vrij grazen is geen leven zonder mensen.",
+        "De maximummaat is 148 centimeter.",
+        "Blauwe ogen zijn in het zuivere stamboek niet toegelaten.",
+        "Bont, met grote witte en donkere vlakken, hoort niet bij de zuivere New Forest pony."
+      ],
+      "imageAlt": "Donkere New Forest pony op een keuring, naast een bord met de naam van het ras"
+    },
+    {
+      "slug": "knabstrupper",
+      "name": "Knabstrupper",
+      "english": "Knabstrupper",
+      "regions": [
+        "Wereld"
+      ],
+      "origin": "Knabstrup, Denemarken",
+      "size": "middel",
+      "height": "154–162 cm",
+      "weight": "ongeveer 500 kg",
+      "colors": "Meestal gespikkeld, met het luipaardpatroon",
+      "colorTags": [
+        "gespikkeld"
+      ],
+      "temperament": "Levendig, vriendelijk en werkwillig.",
+      "tempTag": "energiek",
+      "uses": "Rijden, mennen, circus en sport",
+      "useTags": [
+        "sport",
+        "mennen",
+        "vrije tijd"
+      ],
+      "summary": "De Knabstrupper is een Deens warmbloed dat vooral bekend is om de stippen. Het ras komt van het landgoed Knabstrup op Seeland.",
+      "paragraphs": [
+        "Het verhaal begint bij een merrie met een bijzondere vacht, de Flaebehoppen. In 1808 kruiste men haar op Knabstrup met een Frederiksborger. Daaruit groeide een ras dat later de naam van het landgoed droeg.",
+        "De meeste Knabstruppers staan tussen 154 en 162 centimeter en wegen rond 500 kilogram. De vacht is meestal gespikkeld. Er bestaan ook kleinere dieren. Een effen paard kan in de familie zitten, maar het bekende beeld is de vacht met stippen.",
+        "Na de Tweede Wereldoorlog bleven er in de jaren zestig nog maar een honderdtal over. Vandaag is het ras bedreigd, met wereldwijd iets meer dan tweeduizend dieren. Je ziet ze in de sport, voor de wagen en vroeger vaak in het circus."
+      ],
+      "anecdotes": [
+        "De stamhengst Mikkel, geboren in 1818, was een bekende harddraver voor de wagen. Een gespikkeld paard kon dus ook een werkpaard zijn.",
+        "In 1971 haalde men Appaloosa-hengsten naar Denemarken. Veel fokkers kozen toch ander warmbloed. Stippen alleen maken nog geen Knabstrupper.",
+        "Wikimedia Commons beschrijft de foto in deze gids als een Knabstrupper in Poesele, in België. Zeldzame rassen leven niet alleen in hun land van herkomst."
+      ],
+      "facts": [
+        "Knabstrup is een landgoed in Denemarken. Daar komt de naam vandaan.",
+        "Gespikkeld is hier een raskenmerk, geen toevalsvlek.",
+        "Het ras is bedreigd. Een mooie vacht is geen garantie dat er veel dieren overblijven.",
+        "Een Appaloosa is een ander ras, ook al heeft die ook stippen."
+      ],
+      "imageAlt": "Gespikkelde Knabstrupper met luipaardvacht in een weide"
+    },
+    {
+      "slug": "konik",
+      "name": "Konik",
+      "english": "Konik",
+      "regions": [
+        "Wereld"
+      ],
+      "origin": "Polen",
+      "size": "klein",
+      "height": "130–140 cm",
+      "weight": "350–400 kg",
+      "colors": "Meestal vaal wildkleur, vaak muisgrijs genoemd",
+      "colorTags": [
+        "wildkleur"
+      ],
+      "temperament": "Sober, zelfstandig en gemaakt om buiten te leven.",
+      "tempTag": "zelfstandig",
+      "uses": "Natuurbeheer, leven in reservaten en soms rijden of mennen",
+      "useTags": [
+        "natuur",
+        "werk"
+      ],
+      "feather": "Weinig behang",
+      "summary": "De Konik is een klein, sober Pools paard. In Polen, Nederland en België graast hij in natuurgebieden.",
+      "paragraphs": [
+        "Konik betekent in het Pools klein paard. Het ras komt uit de streek rond Biłgoraj. In de jaren 1920 gaf landbouwkundige Tadeusz Vetulani de dieren die naam. Hij dacht dat ze op de uitgestorven tarpan leken. Later onderzoek toonde dat de Konik een huispaard is, geen overlevende wilde soort.",
+        "De bouw is stevig en kort. De schoft ligt tussen 130 en 140 centimeter. Het gewicht ligt rond 350 tot 400 kilogram. De vacht is vaal, vaak muisgrijs, met een donkere streep op de rug. De manen zijn dik.",
+        "In natuurgebieden houdt de Konik gras kort. In de Oostvaardersplassen in Nederland leeft een grote kudde. Ook langs de Maas in België, onder meer bij Maaseik, zie je Koniks. Buiten leven vraagt ruimte en toezicht. Dit is geen knuffelpony."
+      ],
+      "anecdotes": [
+        "In de Eerste Wereldoorlog gebruikten legers deze kleine paarden als last- en trekdier. Men noemde ze toen Panje-paarden.",
+        "In de jaren tachtig kwamen Koniks naar de Oostvaardersplassen. Zonder grote roofdieren groeide de kudde snel. Natuurbeheer met paarden vraagt keuzes, geen sprookje.",
+        "Een Konik in de wei lijkt soms op een Przewalskipaard. Kijk naar het stamboek. De takhi is een wilde soort. De Konik is een Pools huisras."
+      ],
+      "facts": [
+        "Konik betekent klein paard.",
+        "De gewone kleur is wildkleur, vaal met een aalstreep.",
+        "De Konik is geen tarpan. Die wilde vorm is uitgestorven.",
+        "In reservaten grazen Koniks om het landschap open te houden. Dat is werk, geen decoratie."
+      ],
+      "imageAlt": "Muisvale Konik met donkere manen in een open grasland"
+    },
+    {
+      "slug": "boulonnais",
+      "name": "Boulonnais",
+      "english": "Boulonnais",
+      "regions": [
+        "Frankrijk"
+      ],
+      "origin": "Boulonnais, Noord-Frankrijk",
+      "size": "zwaar",
+      "height": "150–178 cm",
+      "weight": "550–900 kg",
+      "colors": "Meestal schimmel, ook vos en zwart",
+      "colorTags": [
+        "schimmel",
+        "vos",
+        "zwart"
+      ],
+      "temperament": "Sterk, en fijner van bouw dan veel andere trekpaarden.",
+      "tempTag": "rustig",
+      "uses": "Trekken, mennen en fokkerij van een zeldzaam Frans trekpaard",
+      "useTags": [
+        "werk",
+        "mennen"
+      ],
+      "feather": "Weinig behang",
+      "summary": "De Boulonnais is het witte marmeren trekpaard van de Franse Opaalkust. Groot, maar fijner van huid en bouw dan veel andere trekpaarden.",
+      "paragraphs": [
+        "Het ras komt uit de Boulonnais, rond Boulogne. Vroeger waren er kleinere en grotere types. Het kleinere type, de mareyeuse, bracht vis van de kust naar Parijs. Het grotere type werkte op het land. Later smolten die types samen tot één ras.",
+        "De schoft ligt vaak tussen 150 en 178 centimeter. Het gewicht loopt van ongeveer 550 tot 900 kilogram, afhankelijk van het type. De meeste dieren zijn schimmel. Mensen noemen het ras het witte marmeren paard. Behang aan de benen is er weinig, anders dan bij een Shire.",
+        "Oorlogen in de twintigste eeuw troffen net deze streek. Na 1945 bleven er weinig merries over. Het ras is nog altijd zeldzaam: in Europa leven er naar schatting minder dan duizend. Een trekpaard kan dus groot zijn en toch bijna verdwijnen."
+      ],
+      "anecdotes": [
+        "Grijze paarden vielen beter op als ze vis vervoerden. Daarom werd schimmel populair. Een kleur kan een praktisch voordeel zijn geweest.",
+        "Het Franse boek laat schimmel, vos en zwart toe. Het witte beeld is het bekendst, niet de enige kleur.",
+        "Vroeger brandmerkte men de mareyeuse met een anker op de hals. Het paard hoorde bij de zee, niet alleen bij de akker."
+      ],
+      "facts": [
+        "Boulonnais komt van Boulogne, aan de Franse kust tegenover Engeland.",
+        "Marmerwit is een bijnaam voor de lichte vacht. Het is geen steen.",
+        "Weinig behang onderscheidt dit trekpaard van een Shire of Clydesdale.",
+        "Het ras is bedreigd. Minder dan duizend dieren in Europa is weinig voor een heel continent."
+      ],
+      "imageAlt": "Witte Boulonnais op een landbouwsalon, met begeleiders in rode jassen"
+    },
+    {
+      "slug": "falabella",
+      "name": "Falabella",
+      "english": "Falabella",
+      "regions": [
+        "Wereld"
+      ],
+      "origin": "Argentinië",
+      "size": "klein",
+      "height": "63–86 cm",
+      "weight": "ongeveer 70–80 kg",
+      "colors": "Onder meer bruin, vos, zwart en andere paardenkleuren",
+      "colorTags": [
+        "bruin",
+        "vos",
+        "zwart"
+      ],
+      "temperament": "Klein, alert en een echt paard, geen speelgoed.",
+      "tempTag": "gevoelig",
+      "uses": "Gezelschap en shows",
+      "useTags": [
+        "vrije tijd"
+      ],
+      "summary": "De Falabella is een miniatuurpaard uit Argentinië. Volwassen dieren blijven meestal onder 86 centimeter, met de bouw van een klein paard.",
+      "paragraphs": [
+        "De familie Falabella fokte deze dieren in Argentinië. De lijn begon met kleine paarden. Door gerichte fokkerij bleef de maat klein. In de jaren 1940 kwam er een echt stamboek.",
+        "Een volwassen Falabella staat meestal tussen 63 en 86 centimeter. Het gewicht ligt rond 70 tot 80 kilogram. Dat is lichter dan veel mensen. Toch is het een paard: dezelfde botten, dezelfde hoeven, dezelfde nood aan voer, water en gezelschap.",
+        "Falabella’s worden gehouden als gezelschap en op shows. Een klein kind mag er soms bij, maar alleen met een volwassene en nooit als grap. Een miniatuurpaard is geen knuffel. Het kan schrikken, bijten en trappen, net als een groot paard."
+      ],
+      "anecdotes": [
+        "Een veulen van dit ras is bij de geboorte soms maar 30 tot 56 centimeter hoog. Het groeit tot ongeveer drie jaar, en blijft dan klein.",
+        "Mensen verwarren de Falabella met een Shetlander. Een Shetlander mag tot ongeveer 107 centimeter. Een Falabella blijft kleiner, en is een ander ras.",
+        "Omdat het dier zo klein is, denken mensen dat het weinig nodig heeft. Een Falabella heeft nog altijd hoeven, tanden, ruwvoer en een soortgenoot nodig."
+      ],
+      "facts": [
+        "De naam komt van de Argentijnse familie Falabella.",
+        "Het richtgewicht is ongeveer 70 tot 80 kilogram. Het lichaam blijft een paardenlichaam.",
+        "Een Falabella is geen ponyras uit Europa. Ze komt uit Argentinië.",
+        "Klein betekent niet ongevaarlijk. Afstand en een volwassene blijven nodig."
+      ],
+      "imageAlt": "Kleine donkere Falabella die graast op een weide"
+    },
+    {
+      "slug": "criollo",
+      "name": "Criollo",
+      "english": "Criollo",
+      "regions": [
+        "Wereld"
+      ],
+      "origin": "De Pampa van Argentinië en Uruguay",
+      "size": "middel",
+      "height": "140–148 cm",
+      "weight": "ongeveer 450–590 kg",
+      "colors": "Bijna alle kleuren. Vaal en vos komen veel voor. Bont is in het Argentijnse boek niet toegelaten",
+      "colorTags": [
+        "wildkleur",
+        "vos",
+        "bruin",
+        "zwart",
+        "schimmel"
+      ],
+      "temperament": "Hard, sober en gemaakt voor lange dagen buiten.",
+      "tempTag": "zelfstandig",
+      "uses": "Werk met vee, endurance, trail en het leven van de gaucho",
+      "useTags": [
+        "werk",
+        "sport",
+        "vrije tijd"
+      ],
+      "summary": "De Criollo is het harde paard van de Pampa. Compact, sober en bekend om uithouding over grote afstanden.",
+      "paragraphs": [
+        "Criollo betekent hier: een paard dat in Amerika geboren is uit Spaans bloed. In de zestiende eeuw kwamen Spaanse paarden naar de Río de la Plata. Kuddes werden hard in hitte, kou en droogte. Het Argentijnse register noemt een schofthoogte van 140 tot 148 centimeter.",
+        "De Criollo is compact, met een brede borst, sterke benen en harde hoeven. Vaal en vos komen veel voor. Het Argentijnse boek laat bijna alle kleuren toe, behalve bont. Het paard eet sober. Dat is een eigenschap van het ras, geen reden om een dier te weinig voer te geven.",
+        "Gaucho’s gebruiken het paard bij het vee. Daarnaast loopt het endurance en lange tochten. Tussen 1925 en 1928 reed Aimé Tschiffely met twee Criollo’s, Mancha en Gato, van Buenos Aires naar New York. Die tocht maakte de uithouding van het ras wereldberoemd."
+      ],
+      "anecdotes": [
+        "Mancha en Gato waren al in hun tienerjaren toen ze aan de lange tocht begonnen. Ze leefden daarna nog jaren: Gato tot 36, Mancha tot 40.",
+        "In Brazilië heet een verwant type Crioulo. De naam verandert met de taal. Het landschap van de Pampa blijft hetzelfde.",
+        "Een Criollo is geen mustang. Beide stammen van Spaanse paarden af, maar het zijn andere populaties, op andere continenten van Amerika."
+      ],
+      "facts": [
+        "De Pampa is een grote grasvlakte in Argentinië, Uruguay en het zuiden van Brazilië.",
+        "Het Argentijnse register noemt 1,40 tot 1,48 meter schofthoogte.",
+        "Bont is in het Argentijnse Criollo-boek niet toegelaten.",
+        "Tschiffely’s tocht ging van Argentinië naar New York, over ongeveer 10.000 mijl."
+      ],
+      "imageAlt": "Voskleurige Criollo-merrie in zijaanzicht op een keuring"
+    },
+    {
+      "slug": "paint-horse",
+      "name": "Paint Horse",
+      "english": "American Paint Horse",
+      "regions": [
+        "Wereld"
+      ],
+      "origin": "Verenigde Staten",
+      "size": "middel",
+      "height": "Vaak rond de maat van een Quarter Horse, meestal middelgroot",
+      "weight": "Stevig stocktype. Een vast rasgewicht staat niet in het stamboek.",
+      "colors": "Bont: witte en donkere vlakken, in patronen zoals tobiano en overo. Effen dieren kunnen ook in het boek",
+      "colorTags": [
+        "bont",
+        "vos",
+        "bruin",
+        "zwart"
+      ],
+      "temperament": "Werkwillig, wendbaar en gebouwd als een westernpaard.",
+      "tempTag": "rustig",
+      "uses": "Western, ranchwerk, reining, barrel racing en ook Engels rijden",
+      "useTags": [
+        "sport",
+        "werk",
+        "vrije tijd"
+      ],
+      "summary": "De Paint Horse is een Amerikaans rijpaard met de bouw van een stockpaard en meestal een bonte vacht. Kleur alleen maakt nog geen Paint.",
+      "paragraphs": [
+        "Het stamboek, de American Paint Horse Association, ontstond in 1965. Fokkers wilden bonte paarden van het stocktype bewaren. De ouders moeten uit erkende boeken komen: Paint, Quarter Horse of Engels volbloed. Minstens één ouder is een Paint.",
+        "De bouw is gespierd, met een laag zwaartepunt en een sterke achterhand. Dat helpt bij keren, stoppen en kort sprinten. De vacht heeft vaak witte en donkere vlakken. Tobiano heeft vaak witte benen en wit over de rug. Overo is grilliger, met meer donker en vaak een wit gezicht.",
+        "Paint is het ras. Pinto of bont is de kleur. Een bont paard zonder dit stamboek is dus geen Paint Horse. Sommige geboren Paint-veulens zijn effen. Die kunnen toch in het boek, als fokdieren, omdat ze het patroon kunnen doorgeven."
+      ],
+      "anecdotes": [
+        "Toen het Quarter Horse-boek in 1940 begon, weigerde het veel bonte paarden. Liefhebbers van die kleuren richtten later een eigen boek op. Een kleurregel kan een ras doen ontstaan.",
+        "Twee ouders met het frame-overo-patroon kunnen een veulen krijgen dat helemaal wit is en niet kan blijven leven. Fokkers testen daarom het gen.",
+        "Een Paint op een westernbaan doet hetzelfde werk als een Quarter Horse: keren, stoppen, een koe volgen. De vacht valt op. Het werk zit in het lichaam."
+      ],
+      "facts": [
+        "APHA is het Amerikaanse Paint-stamboek, opgericht in 1965.",
+        "Bont is een kleurpatroon. Paint is een ras met regels over ouders én kleur.",
+        "Tobiano en overo zijn twee families van bonte tekening.",
+        "Een tinker is ook vaak bont, maar een ander ras, met meer behang en een ander type."
+      ],
+      "imageAlt": "Bruinbonte Paint Horse in draf op een wedstrijd"
+    },
+    {
+      "slug": "morgan",
+      "name": "Morgan",
+      "english": "Morgan horse",
+      "regions": [
+        "Wereld"
+      ],
+      "origin": "Vermont, Verenigde Staten",
+      "size": "middel",
+      "height": "143–157 cm",
+      "weight": "ongeveer 410–545 kg",
+      "colors": "Meestal bruin, zwart of vos, ook schimmel en andere kleuren",
+      "colorTags": [
+        "bruin",
+        "zwart",
+        "vos",
+        "schimmel"
+      ],
+      "temperament": "Moedig, leergierig en veelzijdig. Een paard dat van aanpakken houdt.",
+      "tempTag": "energiek",
+      "uses": "Rijden, mennen, western, dressuur en vroeger koets en cavalerie",
+      "useTags": [
+        "sport",
+        "mennen",
+        "vrije tijd",
+        "werk"
+      ],
+      "summary": "De Morgan is een van de oudste Amerikaanse rassen. Alles gaat terug op één hengst, Figure, later Justin Morgan genoemd.",
+      "paragraphs": [
+        "Rond 1790 kwam een kleine, sterke hengst in Vermont terecht. Zijn eerste naam was Figure. Later kreeg hij de naam van zijn bekendste eigenaar, Justin Morgan. Uit die ene hengst groeide een ras dat koetsen trok, draafde, reed en in de Amerikaanse Burgeroorlog diende.",
+        "De Morgan is compact en gespierd, met een expressief hoofd, een gewelfde hals en een hoog gedragen staart. De maat ligt meestal tussen 143 en 157 centimeter. Het gewicht ligt vaak tussen 410 en 545 kilogram. Bruin, zwart en vos komen veel voor.",
+        "Vandaag rijdt men de Morgan Engels en western. Hij ment ook. Het eerste stamboek kwam in 1909. Vermont koos de Morgan als staatsdier. Een paard kan dus ook een teken van een streek zijn."
+      ],
+      "anecdotes": [
+        "Justin Morgan was een schoolmeester. Het paard kreeg zijn naam, niet omgekeerd. Een gewoon mens kan zo in de geschiedenis van een ras blijven hangen.",
+        "De Morgan beïnvloedde later andere Amerikaanse rassen, onder meer de Quarter Horse en de Standardbred. Een klein ras zit in grotere families.",
+        "Op shows zie je de Morgan soms voor een lichte wagen, met een hoge knie-actie. Dat is showwerk, geen gewone stap op de weg."
+      ],
+      "facts": [
+        "Alle Morgans gaan terug op de hengst Figure, later Justin Morgan.",
+        "Het ras komt uit Vermont, in het noordoosten van de Verenigde Staten.",
+        "Een Morgan is veelzijdig: zadel, wagen en show.",
+        "Het eerste stamboek dateert van 1909. Het ras zelf is ouder dan dat boek."
+      ],
+      "imageAlt": "Bruine Morgan voor een lichte menwagen op een show"
+    },
+    {
+      "slug": "marwari",
+      "name": "Marwari",
+      "english": "Marwari horse",
+      "regions": [
+        "Wereld"
+      ],
+      "origin": "Marwar, Rajasthan, India",
+      "size": "middel",
+      "height": "gemiddeld 140–150 cm",
+      "weight": "gemiddeld 340–365 kg",
+      "colors": "Alle kleuren, ook bont. Wit wordt niet geregistreerd",
+      "colorTags": [
+        "bruin",
+        "vos",
+        "schimmel",
+        "zwart",
+        "bont"
+      ],
+      "temperament": "Hard, waaks en soms eigenzinnig. Een woestijnpaard, geen doetje.",
+      "tempTag": "gevoelig",
+      "uses": "Rijden, licht werk, shows en vroeger cavalerie",
+      "useTags": [
+        "sport",
+        "werk",
+        "vrije tijd"
+      ],
+      "summary": "De Marwari is een paard uit Rajasthan, in het noordwesten van India. Je herkent het aan de oren, die naar binnen buigen en elkaar soms raken.",
+      "paragraphs": [
+        "Marwar is een oude naam voor de streek rond Jodhpur. De Rathore-heersers fokten dit paard vanaf de twaalfde eeuw als rijdier voor de woestijn en de cavalerie. Het moest hitte, afstand en sober voer aankunnen.",
+        "Hengsten zijn gemiddeld ongeveer 150 centimeter, merries ongeveer 140. Het gewicht ligt gemiddeld rond 340 tot 365 kilogram. De oren zijn het teken: ze buigen naar binnen, soms tot de punten elkaar raken. Het paard kan de oren ook ver draaien.",
+        "De Marwari is sober en sterk. Het karakter kan vasthoudend zijn. Uitvoer uit India was lang beperkt. Het ras bleef daardoor zeldzaam buiten India. Binnen India rijdt men het, toont men het, en gebruikt men het nog voor licht werk."
+      ],
+      "anecdotes": [
+        "De Kathiawari, uit Gujarat, heeft ook naar binnen gebogen oren. De twee rassen zijn familie, maar niet hetzelfde. De streek in de naam helpt je ze uit elkaar te houden.",
+        "In de Rajput-traditie mocht het paard het slagveld maar in drie gevallen verlaten: overwinning, dood, of met een gewonde ruiter. Dat is een erecode uit verhalen, geen regel voor de wei van vandaag.",
+        "Grijze Marwari’s gelden in India vaak als geluksbrengers. Zwarte dieren werden soms als ongelukkig gezien. Dat is cultuur, geen eigenschap van de vacht zelf."
+      ],
+      "facts": [
+        "De naar binnen gebogen oren zijn het duidelijkste kenmerk van de Marwari.",
+        "Marwar ligt in Rajasthan, in het noordwesten van India.",
+        "Een Marwari is vaak lichter dan een Europees warmbloed van dezelfde hoogte.",
+        "Sommige Marwari’s hebben een natuurlijke telgang, revaal genoemd. Dat is een gang, geen truc."
+      ],
+      "imageAlt": "Donkere Marwari-hengst in een groene wei, met oren die naar binnen wijzen"
+    },
+    {
+      "slug": "mongools-paard",
+      "name": "Mongools paard",
+      "english": "Mongolian horse",
+      "regions": [
+        "Wereld"
+      ],
+      "origin": "De steppe van Mongolië",
+      "size": "klein",
+      "height": "142–152 cm",
+      "weight": "ongeveer 227–272 kg",
+      "colors": "Zeer gemengd: vos, bruin, zwart, vaal en schimmel",
+      "colorTags": [
+        "vos",
+        "bruin",
+        "zwart",
+        "wildkleur",
+        "schimmel"
+      ],
+      "temperament": "Sober, taai en zelfstandig. Een steppepaard dat zelf gras zoekt.",
+      "tempTag": "zelfstandig",
+      "uses": "Rijden, vervoer, melk, races en het leven van nomaden",
+      "useTags": [
+        "werk",
+        "natuur",
+        "rennen",
+        "vrije tijd"
+      ],
+      "feather": "Weinig behang",
+      "summary": "Het Mongoolse paard is het kleine, taaie paard van de steppe. Het leeft buiten, van plus 30 tot min 40 graden, en draagt al eeuwen het leven van nomaden.",
+      "paragraphs": [
+        "In Mongolië leven meer dan drie miljoen paarden, meer dan er mensen zijn. Nomaden houden de kuddes. De paarden zoeken zelf gras, ook in de winter, wanneer ze sneeuw wegkrabben om bij het gras te komen. Water halen ze soms uit sneeuw.",
+        "Het lichaam is kort en sterk, met een groot hoofd, dikke manen en een volle staart. De maat ligt meestal tussen 142 en 152 centimeter. Het gewicht ligt rond 227 tot 272 kilogram. Dat is licht voor een paard, en net daarom zuinig.",
+        "Mongoolse paarden dragen ruiters, trekken lasten en geven merriemelk voor airag. Het Przewalskipaard lijkt er een beetje op, maar is een andere soort. Het Mongoolse paard is een huispaard van de steppe."
+      ],
+      "anecdotes": [
+        "In de dertiende eeuw hielpen deze paarden het Mongoolse rijk ver te reizen. Een leger kwam zo ver als het paard het kon dragen.",
+        "In de winter kan een Mongools paard ongeveer 30 procent van zijn gewicht verliezen. In de zomer moet het dat terughalen. Een harde winter, een dzud, kan een hele kudde treffen.",
+        "Hoeven blijven vaak onbeslagen. Het land is hard, de paarden lopen veel, en hoefsmeden zijn schaars. De hoef slijt en groeit mee met het terrein."
+      ],
+      "facts": [
+        "Mongolië telt meer paarden dan mensen. Het paard is er vervoer, voedsel en rijkdom.",
+        "Airag is gegiste merriemelk. Het paard geeft dus ook drinken, niet alleen kracht.",
+        "Een Mongools paard is geen Przewalskipaard. De ene is een huisras, de andere een wilde soort.",
+        "Temperaturen van min 40 graden horen bij het gewone winterleven op de steppe."
+      ],
+      "imageAlt": "Voskleurig Mongools paard dat graast bij tenten op de steppe"
     }
   ],
   "filters": {
@@ -1577,12 +2067,22 @@
     {
       "to": "/gangen",
       "title": "Gangen",
-      "text": "Stap, draf en galop. Tel de hoeven, tik de volgende pas aan."
+      "text": "Stap, draf, galop, tölt en telgang. Tel de hoeven, tik de volgende pas aan."
     },
     {
       "to": "/lichaam",
       "title": "Lichaam en zintuigen",
-      "text": "Ogen, hoeven, maag en schoft. Tik een deel aan en lees wat het doet."
+      "text": "Ogen, hoeven, maag, schoft en zintuigen. Tik een deel aan en lees wat het doet."
+    },
+    {
+      "to": "/uitrusting",
+      "title": "Uitrusting",
+      "text": "Hoofdstel, bit, zadel, singel, beenbeschermers, halster en de rijhelm."
+    },
+    {
+      "to": "/disciplines",
+      "title": "Disciplines",
+      "text": "Dressuur, springen, eventing, mennen, western, endurance, voltige en grondwerk."
     },
     {
       "to": "/leven",
@@ -1597,7 +2097,7 @@
     {
       "to": "/verzorging",
       "title": "Verzorging",
-      "text": "Water, hooi, hoeven en het moment waarop je een volwassene roept."
+      "text": "Poetsen, hoeven, voer, water en het moment waarop je een volwassene roept."
     },
     {
       "to": "/weetjes",
@@ -1654,6 +2154,30 @@
         "Koliek herken je niet aan één teken. Wel aan een paard dat niet eet, naar de buik kijkt, gaat liggen en weer opstaat, of zweet zonder werk. Dat is haast voor een volwassene en vaak een dierenarts.",
         "Een paard dat op drie benen staat, een diepe wond heeft, of niet wil drinken, hoort niet te wachten tot morgen.",
         "Deze gids legt uit hoe een paard in elkaar zit. Ze vervangt geen hoefsmid, geen dierenarts en geen rij-instructeur."
+      ]
+    },
+    {
+      "title": "Poetsen stap voor stap",
+      "paragraphs": [
+        "Poetsen is kijken met je handen. Eerst vraag je of je mag naderen. Dan sta je schuin voor de schouder, nooit pal achter de staart. Een halster of een rustige begeleider houdt het paard. Jij poetst.",
+        "Begin met een zachte borstel op de hals en de schouder. Werk met de haarrichting mee. Modder op de benen borstel je later weg, als ze droog zijn. Manen en staart kam je voorzichtig, van onder naar boven, zodat je niet aan de huid trekt.",
+        "Kijk terwijl je poetst. Een wond, een dikte, een teek of een schuurplek van het zadel vertel je meteen aan een volwassene. Poetsen is geen wedstrijd in glans. Het is een korte controle, en een rustig moment samen."
+      ]
+    },
+    {
+      "title": "Hoefverzorging en de hoefsmid",
+      "paragraphs": [
+        "De hoef groeit, ongeveer een centimeter per maand. Op harde bodem slijt ze. Op een zachte wei slijt ze minder. Daarom komt de hoefsmid meestal om de zes tot acht weken. Hij of zij bekapt de hoef: het overtollige hoorn gaat eraf, de stand wordt rechtgezet.",
+        "Een ijzer is niet voor elk paard nodig. Een paard dat veel op harde wegen loopt, of een sportpaard, krijgt er soms wel een. Het ijzer beschermt. Het vervangt de hoef niet. Een steen in de hoef haal je met een hoevenkrabber, van de hiel naar de teen, zonder in de straal te prikken.",
+        "Een warme hoef, een paard dat kreupel loopt, of een ijzer dat loszit: dat is werk voor een volwassene en vaak voor de hoefsmid. Jij mag kijken en vertellen. Je bekapt geen hoef zelf."
+      ]
+    },
+    {
+      "title": "Voeding, ruwvoer en water",
+      "paragraphs": [
+        "Ruwvoer is gras, hooi of voordroog. Dat is de basis. Een paard eet vele uren per dag, in kleine beurten. Krachtvoer, zoals brokken, is een aanvulling voor dieren die hard werken of extra energie nodig hebben. Het is geen vervanging van hooi.",
+        "Water moet proper zijn en altijd bereikbaar. Een paard drinkt tientallen liters per dag, meer bij warmte of werk. Een bevroren bak in de winter is een probleem. Iemand moet die bak nakijken.",
+        "Plots ander voer, te veel gras in het voorjaar, of een lege ruif geven last. Sommige pony’s worden snel dik. Dan past de eigenaar de weide-uren aan. Jij geeft geen snoep uit je zak zonder te vragen. Brood, fruit en gras van de berm kunnen gevaarlijk zijn."
       ]
     }
   ],
@@ -1871,6 +2395,76 @@
       "id": "krijt",
       "title": "Een paard van krijt",
       "text": "Het witte paard van Uffington is een oude tekening in een Engelse heuvel. Geen ras, geen graf. Een lijn die verdwijnt als niemand het gras weghaalt."
+    },
+    {
+      "id": "oren-180",
+      "title": "Oren als schotels",
+      "text": "Elk oor kan bijna een halve cirkel draaien. Een paard luistert naar jou en volgt tegelijk een geluid achter zich."
+    },
+    {
+      "id": "flehmen",
+      "title": "De lip omhoog",
+      "text": "Als een paard de bovenlip optrekt, heet dat flemen. Zo duwt het geur naar een extra reukorgaan. Hengsten doen het vaak, merries ook."
+    },
+    {
+      "id": "schuim",
+      "title": "Schuim is zweet",
+      "text": "Wit schuim op de hals of onder het zadel is zweet dat met lucht is opgeklopt. Het paard koelt zo af, net als een mens."
+    },
+    {
+      "id": "tolt-feit",
+      "title": "Tölt zonder stoot",
+      "text": "In tölt blijft er altijd minstens één hoef aan de grond. De rug schokt weinig. Daarom rijden veel mensen de IJslander graag in die gang."
+    },
+    {
+      "id": "telgang-feit",
+      "title": "Twee kanten, twee tellen",
+      "text": "In telgang gaan de twee linkerbenen samen, daarna de twee rechterbenen. Het paard wiegt zijwaarts. Niet elk ras doet dit."
+    },
+    {
+      "id": "helm",
+      "title": "De helm hoort erbij",
+      "text": "Een rijhelm beschermt het hoofd bij een val. Ze moet passen en vastzitten. Een pet of een fietshelm is geen rijhelm."
+    },
+    {
+      "id": "bitloos",
+      "title": "Sturen zonder bit",
+      "text": "Sommige hoofdstellen werken zonder bit, met druk op de neus of de kaak. Bitloos is niet automatisch zachter. Het hangt af van de hand van de ruiter."
+    },
+    {
+      "id": "marwari-oren",
+      "title": "Oren die elkaar raken",
+      "text": "Bij de Marwari buigen de oren naar binnen. De punten kunnen elkaar raken. Dat is een raskenmerk, geen fout."
+    },
+    {
+      "id": "falabella-maat",
+      "title": "Kleiner dan een shetlander",
+      "text": "Een Falabella blijft meestal onder 86 centimeter. Een Shetlander mag tot ongeveer 107 centimeter. Klein en kleiner zijn twee rassen."
+    },
+    {
+      "id": "konik-natuur",
+      "title": "Paarden die het land openhouden",
+      "text": "Koniks grazen in natuurgebieden in Polen, Nederland en België. Ze houden gras kort. Dat is beheer, geen speeltuin."
+    },
+    {
+      "id": "criollo-tocht",
+      "title": "Van Buenos Aires naar New York",
+      "text": "Tussen 1925 en 1928 reden twee Criollo’s, Mancha en Gato, met Aimé Tschiffely van Argentinië naar New York."
+    },
+    {
+      "id": "mongool-koud",
+      "title": "Min veertig op de steppe",
+      "text": "Mongoolse paarden leven buiten bij min 40 graden. Ze krabben sneeuw weg om gras te vinden. Een dikke wintervacht is hun jas."
+    },
+    {
+      "id": "paint-ras",
+      "title": "Bont is nog geen Paint",
+      "text": "Een bont paard is niet automatisch een Paint Horse. Paint is een Amerikaans stamboek, met regels over ouders én kleur."
+    },
+    {
+      "id": "boulonnais-marmer",
+      "title": "Wit als marmer",
+      "text": "De Boulonnais heet het marmeren trekpaard. De vacht is meestal licht. Het ras komt uit de streek rond Boulogne, in Noord-Frankrijk."
     }
   ],
   "glossary": [
@@ -2021,6 +2615,78 @@
     {
       "term": "Kluger Hans",
       "text": "Een paard dat leek te rekenen, en in werkelijkheid kleine signalen van mensen las."
+    },
+    {
+      "term": "Hoofdstel",
+      "text": "Het tuig om het hoofd, met bakstukken, neusriem en vaak een bit. Daarmee stuur je."
+    },
+    {
+      "term": "Bit",
+      "text": "Het mondstuk tussen de kiezen. De teugels zitten eraan vast."
+    },
+    {
+      "term": "Bitloos",
+      "text": "Een hoofdstel zonder bit. De ruiter stuurt met druk op neus of kaak."
+    },
+    {
+      "term": "Zadel",
+      "text": "De zit voor de ruiter. Dressuur, springen en western hebben elk een eigen vorm."
+    },
+    {
+      "term": "Singel",
+      "text": "De riem die het zadel onder de buik vasthoudt."
+    },
+    {
+      "term": "Zadeldekje",
+      "text": "Het doek onder het zadel. Het vangt zweet op en beschermt de rug."
+    },
+    {
+      "term": "Halster",
+      "text": "Het tuig om te leiden en vast te zetten. Geen rijhoofdstel."
+    },
+    {
+      "term": "Rijhelm",
+      "text": "De helm die het hoofd beschermt bij het rijden. Verstandig altijd, verplicht in de les."
+    },
+    {
+      "term": "Beenbeschermers",
+      "text": "Bescherming rond de onderbenen, tegen stoten tijdens werk of transport."
+    },
+    {
+      "term": "Poetstas",
+      "text": "De tas met borstels, kam en hoevenkrabber."
+    },
+    {
+      "term": "Telgang",
+      "text": "Een tweetaktgang waarin de twee linkerbenen samen gaan, daarna de twee rechterbenen."
+    },
+    {
+      "term": "Dressuur",
+      "text": "De sport waarin paard en ruiter figuren rijden: recht, gebogen, in stap, draf en galop."
+    },
+    {
+      "term": "Springen",
+      "text": "De sport met hindernissen. Het paard springt, de ruiter volgt de beweging."
+    },
+    {
+      "term": "Eventing",
+      "text": "Veelzijdigheid: dressuur, cross-country en springen, meestal over meerdere dagen."
+    },
+    {
+      "term": "Endurance",
+      "text": "Een lange rit, vaak tientallen kilometers. Het paard moet fit blijven, niet alleen snel zijn."
+    },
+    {
+      "term": "Voltige",
+      "text": "Turnen op een paard dat aan de longeercirkel loopt."
+    },
+    {
+      "term": "Grondwerk",
+      "text": "Oefenen vanaf de grond, zonder op de rug te zitten."
+    },
+    {
+      "term": "Flemen",
+      "text": "Het optrekken van de bovenlip om een geur beter te ruiken."
     }
   ],
   "body": [
@@ -2521,6 +3187,246 @@
       ],
       "answer": "a",
       "why": "James Watt vergeleek een stoommachine met een werkpaard. Het getal is een afspraak, geen dier."
+    },
+    {
+      "id": "helm-q",
+      "prompt": "Wat hoort bij rijden, ook in de les?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Een rijhelm die past en vastzit"
+        },
+        {
+          "id": "b",
+          "label": "Een pet, want die is lichter"
+        },
+        {
+          "id": "c",
+          "label": "Niets, als je stapvoets rijdt"
+        }
+      ],
+      "answer": "a",
+      "why": "Een val kan ook in stap gebeuren. Een rijhelm beschermt het hoofd. Een pet doet dat niet."
+    },
+    {
+      "id": "halster-q",
+      "prompt": "Waarvoor dient een halster?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Om te leiden en vast te zetten"
+        },
+        {
+          "id": "b",
+          "label": "Om te springen zonder zadel"
+        },
+        {
+          "id": "c",
+          "label": "Om de staart te vlechten"
+        }
+      ],
+      "answer": "a",
+      "why": "Het halster zit om het hoofd om te leiden. Rijden doe je met een hoofdstel."
+    },
+    {
+      "id": "tolt-q2",
+      "prompt": "Wat is bijzonder aan tölt?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Er blijft altijd minstens één hoef aan de grond"
+        },
+        {
+          "id": "b",
+          "label": "Alle vier de hoeven zweven tegelijk"
+        },
+        {
+          "id": "c",
+          "label": "Het paard loopt alleen achteruit"
+        }
+      ],
+      "answer": "a",
+      "why": "Tölt is een viertakt zonder zweefmoment. De rug blijft rustig."
+    },
+    {
+      "id": "telgang-q",
+      "prompt": "Hoe bewegen de benen in telgang?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Eerst beide linkerbenen, daarna beide rechterbenen"
+        },
+        {
+          "id": "b",
+          "label": "De diagonale paren, zoals in draf"
+        },
+        {
+          "id": "c",
+          "label": "Alleen de voorbenen"
+        }
+      ],
+      "answer": "a",
+      "why": "Telgang is een zijwaartse tweetakt. Draf is een diagonale tweetakt."
+    },
+    {
+      "id": "marwari-q",
+      "prompt": "Waaraan herken je een Marwari vaak?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Aan oren die naar binnen buigen"
+        },
+        {
+          "id": "b",
+          "label": "Aan vleugels"
+        },
+        {
+          "id": "c",
+          "label": "Aan een hoorn op het voorhoofd"
+        }
+      ],
+      "answer": "a",
+      "why": "De oren van de Marwari buigen naar binnen. Soms raken de punten elkaar."
+    },
+    {
+      "id": "falabella-q",
+      "prompt": "Wat klopt over de Falabella?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Het is een miniatuurpaard uit Argentinië"
+        },
+        {
+          "id": "b",
+          "label": "Het is een ander woord voor Belgisch trekpaard"
+        },
+        {
+          "id": "c",
+          "label": "Het is een wilde soort uit Mongolië"
+        }
+      ],
+      "answer": "a",
+      "why": "De Falabella blijft meestal onder 86 centimeter. Ze komt uit Argentinië."
+    },
+    {
+      "id": "konik-q",
+      "prompt": "Waar zie je Koniks vaak in de Lage Landen?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "In natuurgebieden, waar ze grazen"
+        },
+        {
+          "id": "b",
+          "label": "Alleen in de woestijn"
+        },
+        {
+          "id": "c",
+          "label": "Alleen op de renbaan"
+        }
+      ],
+      "answer": "a",
+      "why": "Koniks helpen natuurgebieden open te houden. Je ziet ze onder meer in Nederlandse en Belgische reservaten."
+    },
+    {
+      "id": "paint-q",
+      "prompt": "Is elk bont paard een Paint Horse?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Nee. Paint is een ras met een eigen stamboek"
+        },
+        {
+          "id": "b",
+          "label": "Ja, bont en Paint zijn hetzelfde woord"
+        },
+        {
+          "id": "c",
+          "label": "Alleen als het paard zwart is"
+        }
+      ],
+      "answer": "a",
+      "why": "Bont is een kleur. Paint Horse is een Amerikaans ras met regels over afstamming."
+    },
+    {
+      "id": "boulonnais-q",
+      "prompt": "Welk trekpaard noemt men het witte marmeren paard?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "De Boulonnais"
+        },
+        {
+          "id": "b",
+          "label": "De Shetlander"
+        },
+        {
+          "id": "c",
+          "label": "De Arabier"
+        }
+      ],
+      "answer": "a",
+      "why": "De Boulonnais komt uit Noord-Frankrijk en is meestal licht van vacht."
+    },
+    {
+      "id": "criollo-q",
+      "prompt": "Waar komt de Criollo vandaan?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Van de Pampa in Argentinië en Uruguay"
+        },
+        {
+          "id": "b",
+          "label": "Van de Shetlandeilanden"
+        },
+        {
+          "id": "c",
+          "label": "Van IJsland"
+        }
+      ],
+      "answer": "a",
+      "why": "De Criollo is het harde paard van de Zuid-Amerikaanse Pampa."
+    },
+    {
+      "id": "voer-q",
+      "prompt": "Wat is de basis van het voer van een paard?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Ruwvoer: gras of hooi"
+        },
+        {
+          "id": "b",
+          "label": "Alleen brood"
+        },
+        {
+          "id": "c",
+          "label": "Alleen brokken, zonder hooi"
+        }
+      ],
+      "answer": "a",
+      "why": "Een paard is gemaakt om de hele dag ruwvoer te eten. Brokken zijn hoogstens een aanvulling."
+    },
+    {
+      "id": "bit-q",
+      "prompt": "Wat is een bit?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Het mondstuk van het hoofdstel"
+        },
+        {
+          "id": "b",
+          "label": "De riem onder de buik"
+        },
+        {
+          "id": "c",
+          "label": "De borstel voor de staart"
+        }
+      ],
+      "answer": "a",
+      "why": "Het bit zit in de mond, tussen de kiezen. De singel zit onder de buik."
     }
   ],
   "jobs": [
@@ -3319,6 +4225,70 @@
         "In de ren, de aller vlugste gang, splijt dat diagonale paar. Dan hoor je vier tellen. Een renpaard op de baan zit in die gang. Een trekpaard in de zee bijna nooit. Elk lichaam heeft de gang die bij het werk hoort.",
         "Kijk naar de manen als je de galop niet meteen hoort. Ze slaan op de maat van de sprong. De oren blijven vaak naar voren als het paard de beweging kent en niets vreest."
       ]
+    },
+    {
+      "id": "tolt",
+      "title": "Tölt",
+      "beat": "Viertakt",
+      "hear": "tik · tik · tik · tik",
+      "steps": [
+        {
+          "hooves": [
+            "LA"
+          ],
+          "label": "Linksachter komt los"
+        },
+        {
+          "hooves": [
+            "LV"
+          ],
+          "label": "Linksvoor volgt"
+        },
+        {
+          "hooves": [
+            "RA"
+          ],
+          "label": "Rechtsachter komt los"
+        },
+        {
+          "hooves": [
+            "RV"
+          ],
+          "label": "Rechtsvoor sluit de pas"
+        }
+      ],
+      "paragraphs": [
+        "Tölt is een extra gang van veel IJslanders. De volgorde lijkt op de stap: elke hoef apart, eerst achter, dan voor aan dezelfde kant. Toch is tölt geen trage stap. Het tempo kan van rustig tot vlot gaan.",
+        "Er is geen zweefmoment. Altijd raakt minstens één hoef de grond. Daardoor schokt de rug weinig. Een ruiter kan blijven zitten zonder mee te veren zoals in draf.",
+        "Niet elk paard tölt. De aanleg zit in het ras, en training maakt de gang zuiver. Een IJslander die tölt, laat je horen: vier gelijke tellen, zonder de dubbele tik van de draf."
+      ]
+    },
+    {
+      "id": "telgang",
+      "title": "Telgang",
+      "beat": "Tweetakt",
+      "hear": "tik-tik · tik-tik",
+      "steps": [
+        {
+          "hooves": [
+            "LA",
+            "LV"
+          ],
+          "label": "Beide linkerbenen gaan samen"
+        },
+        {
+          "hooves": [
+            "RA",
+            "RV"
+          ],
+          "label": "Beide rechterbenen gaan samen"
+        }
+      ],
+      "paragraphs": [
+        "In telgang bewegen de twee benen aan dezelfde kant samen. Eerst links, dan rechts. Je hoort twee tellen, net als in draf. Het verschil zit in het paar: draf gebruikt diagonalen, telgang gebruikt de zijkanten.",
+        "Het lichaam wiegt zijwaarts. Voor een ruiter voelt dat anders dan de draf. Sommige rassen gebruiken een vorm van telgang of een verwante gang. De Marwari kan een natuurlijke telgang hebben, revaal genoemd.",
+        "Telgang is geen fout van de draf. Het is een andere afspraak tussen de hoeven. Kijk naar de benen aan één kant: als die samen naar voren komen, zit je niet in gewone draf."
+      ]
     }
   ],
   "hooves": [
@@ -3338,5 +4308,509 @@
       "id": "RV",
       "label": "Rechtsvoor"
     }
-  ]
+  ],
+  "senses": [
+    {
+      "id": "zicht",
+      "title": "Zichtveld en dode hoeken",
+      "text": "Een paard ziet bijna 350 graden rondom. Vlak voor de neus en recht achter de staart blijft een dode hoek. Daarom nader je zichtbaar, en roep je voor je achter een paard langs loopt."
+    },
+    {
+      "id": "oren-zintuig",
+      "title": "Oren die 180 graden draaien",
+      "text": "Elk oor draait apart, bijna een halve cirkel. Het paard kan naar jou luisteren en tegelijk een geluid achter zich volgen. Oren zijn ook taal: naar voren is aandacht, plat naar achteren is ergernis of pijn."
+    },
+    {
+      "id": "reuk",
+      "title": "Reuk en flehmen",
+      "text": "Paarden herkennen elkaar en mensen aan geur. Een nieuw voorwerp wordt eerst besnuffeld. Als de bovenlip omhoog krult, heet dat flemen. Zo komt geur bij een extra orgaan in de neus."
+    },
+    {
+      "id": "tast",
+      "title": "Tastzin en tastharen",
+      "text": "De huid voelt een vlieg die landt. Rond de neus zitten stijve tastharen. Die meten afstand en diepte, een beetje zoals snorharen bij een kat. Die haren knip je niet weg voor de sier."
+    }
+  ],
+  "uitrusting": {
+    "lede": "Uitrusting is gereedschap, geen versiering. Elk stuk heeft een taak. Wat niet past, schuurt of knelt. Een volwassene controleert of alles goed zit.",
+    "rules": [
+      "Een rijhelm hoort bij rijden. Ze moet passen, laag op het voorhoofd zitten, en de kinband moet dicht.",
+      "Loop nooit met een losse teugel of een slepend touw. Daar kan een voet in blijven haken.",
+      "Trek een zadel of een singel niet in je eentje aan als je het nog niet geleerd hebt. Een volwassene kijkt na.",
+      "Poetsspullen blijven in de tas. Een borstel op de grond is een struikelblok, voor jou en voor het paard."
+    ],
+    "items": [
+      {
+        "id": "hoofdstel",
+        "cat": "hoofd",
+        "title": "Hoofdstel",
+        "text": "Het hoofdstel zit om het hoofd. Bakstukken lopen langs de wangen. De neusriem houdt het geheel op zijn plaats. Teugels verbinden jouw handen met het bit of met een bitloos systeem. Een hoofdstel dat knelt bij het oog of de mondhoek, moet eraf."
+      },
+      {
+        "id": "bit",
+        "cat": "hoofd",
+        "title": "Bit",
+        "text": "Het bit ligt in de mond, op de laden, de plek zonder kiezen. Het is geen hefboom om hard aan te trekken. Een te dik, te dun of slecht passend bit doet pijn. De ruiter leert een stille hand."
+      },
+      {
+        "id": "bitloos",
+        "cat": "hoofd",
+        "title": "Bitloos",
+        "text": "Een bitloos hoofdstel werkt zonder mondstuk. Bekende vormen zijn de sidepull en de hackamore. De druk komt op de neus of de kaak. Bitloos is een keuze, geen bewijs dat het altijd zachter is. Ook hier telt de hand."
+      },
+      {
+        "id": "dressuurzadel",
+        "cat": "zadel",
+        "title": "Dressuurzadel",
+        "text": "Een dressuurzadel heeft lange, rechte zadellappen. De ruiter zit diep, met het been lang. Het zadel moet de schoft vrijlaten en de rug volgen. Een zadel dat wipt, past niet."
+      },
+      {
+        "id": "springzadel",
+        "cat": "zadel",
+        "title": "Springzadel",
+        "text": "Een springzadel heeft kortere lappen en kniewrongen vooraan. De ruiter zit lichter, klaar om de sprong te volgen. Het zadel mag de schouder niet hinderen als het paard de hals naar voren doet."
+      },
+      {
+        "id": "veelzijdigheid",
+        "cat": "zadel",
+        "title": "Veelzijdigheidszadel",
+        "text": "Dit zadel zit tussen dressuur en springen in. Het moet drie proeven aankunnen: dressuur, cross en springen. Daarom is het een compromis, geen zadel voor één kunstje."
+      },
+      {
+        "id": "westernzadel",
+        "cat": "zadel",
+        "title": "Westernzadel",
+        "text": "Een westernzadel is zwaarder en heeft een hoorn vooraan. Het verdeelt het gewicht over een groter vlak. Die hoorn hoorde bij het werk met vee. Het zadel hoort bij westernrijden, niet bij elke les."
+      },
+      {
+        "id": "dekje",
+        "cat": "zadel",
+        "title": "Zadeldekje en singel",
+        "text": "Het zadeldekje ligt onder het zadel. Het houdt zweet tegen en beschermt de rug. De singel gaat onder de buik en houdt het zadel vast. Een singel die te los zit, laat het zadel draaien. Te vast is ook fout. Een volwassene voelt na."
+      },
+      {
+        "id": "benen",
+        "cat": "benen",
+        "title": "Beenbeschermers",
+        "text": "Beenbeschermers gaan rond de onderbenen. Ze vangen een tik op als het paard zichzelf raakt, of bij transport. Ze genezen geen kreupelheid. Een been dat dik of warm is, laat je aan een volwassene zien."
+      },
+      {
+        "id": "halster",
+        "cat": "stal",
+        "title": "Halster en poetstas",
+        "text": "Het halster is om te leiden, niet om te rijden. Het touw houd je in lussen, nooit rond je hand gewikkeld. In de poetstas zitten borstels, een kam en een hoevenkrabber. Elk paard heeft liefst eigen gerief, of het gerief wordt schoongemaakt."
+      },
+      {
+        "id": "helm",
+        "cat": "veilig",
+        "title": "Rijhelm en veiligheidsregels",
+        "text": "De helm is het belangrijkste stuk. Schoenen met een hak of stevige laarzen horen erbij, zodat de voet niet door de beugel schiet. Een bodyprotector kan bij springen. Sieraden, losse sjaals en kauwgom horen niet in de piste."
+      }
+    ]
+  },
+  "disciplines": [
+    {
+      "id": "dressuur",
+      "title": "Dressuur",
+      "text": "Dressuur is samenwerking in figuren. Het paard leert recht, gebogen, wijken en overgangen tussen stap, draf en galop. De jury kijkt naar zuiverheid, niet naar snelheid.",
+      "breeds": [
+        "bwp",
+        "lusitano",
+        "lipizzaner"
+      ]
+    },
+    {
+      "id": "springen",
+      "title": "Springen",
+      "text": "Bij springen gaat het paard over hindernissen. De ruiter volgt de beweging en stoort de sprong zo weinig mogelijk. Een balk die valt, of een weigering, telt als fout.",
+      "breeds": [
+        "bwp",
+        "selle-francais",
+        "connemara-pony"
+      ]
+    },
+    {
+      "id": "eventing",
+      "title": "Eventing",
+      "text": "Eventing, of veelzijdigheid, heeft drie proeven: dressuur, cross-country en springen. De cross gaat over vast terrein, met hindernissen in de natuur.",
+      "breeds": [
+        "bwp",
+        "engels-volbloed",
+        "connemara-pony"
+      ]
+    },
+    {
+      "id": "mennen",
+      "title": "Mennen",
+      "text": "Mennen is rijden vanaf de bok. De menner houdt leidsels, geen teugels in het zadel. Een span kan één paard zijn, of twee of vier.",
+      "breeds": [
+        "friese",
+        "boulonnais",
+        "welsh"
+      ]
+    },
+    {
+      "id": "western",
+      "title": "Western",
+      "text": "Westernrijden komt uit het werk met vee in Amerika. De ruiter zit in een westernzadel, vaak met één hand aan de teugels. Het paard moet wendbaar en rustig blijven.",
+      "breeds": [
+        "quarter-horse",
+        "paint-horse",
+        "criollo"
+      ]
+    },
+    {
+      "id": "endurance",
+      "title": "Endurance",
+      "text": "Endurance is een lange rit, vaak 40 tot 160 kilometer. Dierenartsen keuren het paard onderweg. Wie het snelst is maar een paard heeft dat niet herstelt, wint niet.",
+      "breeds": [
+        "arabier",
+        "criollo",
+        "mongools-paard"
+      ]
+    },
+    {
+      "id": "voltige",
+      "title": "Voltige",
+      "text": "Voltige is turnen op een paard. Het paard loopt aan de longe, in een cirkel, meestal in galop. De longeur houdt het tempo gelijk. De voltigeur beweegt op de rug.",
+      "breeds": [
+        "knabstrupper",
+        "bwp",
+        "haflinger"
+      ]
+    },
+    {
+      "id": "grondwerk",
+      "title": "Grondwerk en vrijheidsdressuur",
+      "text": "Bij grondwerk blijf je naast het paard, op de grond. Je vraagt wijken, stoppen, achteruit en volgen. Vrijheidsdressuur gaat verder: het paard werkt los, zonder touw, in een veilige, afgesloten ruimte.",
+      "breeds": [
+        "ijslander",
+        "haflinger",
+        "haflinger"
+      ]
+    }
+  ],
+  "mapPins": {
+    "belgisch-trekpaard": {
+      "x": 51.2,
+      "y": 21.8,
+      "lat": 50.85,
+      "lon": 4.35
+    },
+    "ardenner": {
+      "x": 51.5,
+      "y": 22.1,
+      "lat": 50.15,
+      "lon": 5.55
+    },
+    "bwp": {
+      "x": 51.3,
+      "y": 21.7,
+      "lat": 50.95,
+      "lon": 4.85
+    },
+    "friese": {
+      "x": 51.6,
+      "y": 20.5,
+      "lat": 53.15,
+      "lon": 5.8
+    },
+    "kwpn": {
+      "x": 51.5,
+      "y": 21.1,
+      "lat": 52.1,
+      "lon": 5.3
+    },
+    "gelderlander": {
+      "x": 51.6,
+      "y": 21.1,
+      "lat": 52.0,
+      "lon": 5.9
+    },
+    "groninger": {
+      "x": 51.8,
+      "y": 20.4,
+      "lat": 53.25,
+      "lon": 6.6
+    },
+    "holsteiner": {
+      "x": 52.6,
+      "y": 19.9,
+      "lat": 54.1,
+      "lon": 9.5
+    },
+    "hannovers": {
+      "x": 52.7,
+      "y": 20.9,
+      "lat": 52.4,
+      "lon": 9.7
+    },
+    "trakehner": {
+      "x": 55.8,
+      "y": 19.8,
+      "lat": 54.4,
+      "lon": 21.0
+    },
+    "oldenburger": {
+      "x": 52.3,
+      "y": 20.5,
+      "lat": 53.1,
+      "lon": 8.2
+    },
+    "selle-francais": {
+      "x": 50.0,
+      "y": 22.9,
+      "lat": 48.8,
+      "lon": 0.1
+    },
+    "percheron": {
+      "x": 50.2,
+      "y": 23.2,
+      "lat": 48.3,
+      "lon": 0.7
+    },
+    "camargue": {
+      "x": 51.2,
+      "y": 25.8,
+      "lat": 43.5,
+      "lon": 4.5
+    },
+    "merens": {
+      "x": 50.5,
+      "y": 26.2,
+      "lat": 42.75,
+      "lon": 1.7
+    },
+    "arabier": {
+      "x": 62.5,
+      "y": 36.7,
+      "lat": 24.0,
+      "lon": 45.0
+    },
+    "engels-volbloed": {
+      "x": 50.0,
+      "y": 21.0,
+      "lat": 52.2,
+      "lon": -0.1
+    },
+    "andalusier": {
+      "x": 48.4,
+      "y": 29.2,
+      "lat": 37.4,
+      "lon": -5.9
+    },
+    "ijslander": {
+      "x": 44.8,
+      "y": 13.9,
+      "lat": 64.9,
+      "lon": -18.6
+    },
+    "fjord": {
+      "x": 51.8,
+      "y": 15.8,
+      "lat": 61.5,
+      "lon": 6.5
+    },
+    "shetland": {
+      "x": 49.6,
+      "y": 16.5,
+      "lat": 60.3,
+      "lon": -1.3
+    },
+    "haflinger": {
+      "x": 53.1,
+      "y": 24.1,
+      "lat": 46.7,
+      "lon": 11.2
+    },
+    "quarter-horse": {
+      "x": 22.8,
+      "y": 29.7,
+      "lat": 36.5,
+      "lon": -98.0
+    },
+    "appaloosa": {
+      "x": 17.5,
+      "y": 24.2,
+      "lat": 46.4,
+      "lon": -117.0
+    },
+    "shire": {
+      "x": 49.6,
+      "y": 20.8,
+      "lat": 52.6,
+      "lon": -1.5
+    },
+    "clydesdale": {
+      "x": 48.9,
+      "y": 19.0,
+      "lat": 55.8,
+      "lon": -4.0
+    },
+    "akhal-teke": {
+      "x": 66.1,
+      "y": 28.9,
+      "lat": 38.0,
+      "lon": 58.0
+    },
+    "przewalski": {
+      "x": 78.6,
+      "y": 23.9,
+      "lat": 47.0,
+      "lon": 103.0
+    },
+    "tinker": {
+      "x": 47.8,
+      "y": 20.4,
+      "lat": 53.3,
+      "lon": -8.0
+    },
+    "lipizzaner": {
+      "x": 53.9,
+      "y": 24.6,
+      "lat": 45.7,
+      "lon": 14.0
+    },
+    "welsh": {
+      "x": 49.0,
+      "y": 20.9,
+      "lat": 52.3,
+      "lon": -3.7
+    },
+    "lusitano": {
+      "x": 47.8,
+      "y": 28.3,
+      "lat": 39.0,
+      "lon": -8.0
+    },
+    "mustang": {
+      "x": 18.3,
+      "y": 27.2,
+      "lat": 41.0,
+      "lon": -114.0
+    },
+    "connemara-pony": {
+      "x": 47.2,
+      "y": 20.3,
+      "lat": 53.5,
+      "lon": -9.9
+    },
+    "new-forest-pony": {
+      "x": 49.6,
+      "y": 21.7,
+      "lat": 50.87,
+      "lon": -1.6
+    },
+    "knabstrupper": {
+      "x": 53.2,
+      "y": 19.1,
+      "lat": 55.7,
+      "lon": 11.5
+    },
+    "konik": {
+      "x": 55.8,
+      "y": 21.0,
+      "lat": 52.2,
+      "lon": 21.0
+    },
+    "boulonnais": {
+      "x": 50.4,
+      "y": 21.8,
+      "lat": 50.7,
+      "lon": 1.6
+    },
+    "falabella": {
+      "x": 33.8,
+      "y": 69.2,
+      "lat": -34.6,
+      "lon": -58.4
+    },
+    "criollo": {
+      "x": 33.3,
+      "y": 70.3,
+      "lat": -36.5,
+      "lon": -60.0
+    },
+    "paint-horse": {
+      "x": 22.9,
+      "y": 30.3,
+      "lat": 35.5,
+      "lon": -97.5
+    },
+    "morgan": {
+      "x": 29.8,
+      "y": 25.6,
+      "lat": 44.0,
+      "lon": -72.7
+    },
+    "marwari": {
+      "x": 70.3,
+      "y": 35.4,
+      "lat": 26.3,
+      "lon": 73.0
+    },
+    "mongools-paard": {
+      "x": 79.7,
+      "y": 23.4,
+      "lat": 47.9,
+      "lon": 106.9
+    }
+  },
+  "credits": {
+    "connemara-pony": {
+      "photographer": "Sophiesl",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Gentle_Dancer_Irlande.jpg"
+    },
+    "new-forest-pony": {
+      "photographer": "agriflanders",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:New_Forest_Pony_Agriflanders.jpg"
+    },
+    "knabstrupper": {
+      "photographer": "Paul Hermans",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Paardinpoesele_14-08-2009_15-12-37.NEF.jpg"
+    },
+    "konik": {
+      "photographer": "Hans Pama",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Konik_polski.jpg"
+    },
+    "boulonnais": {
+      "photographer": "Eponimm",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Boulonnais_assoc_SDA2011.JPG"
+    },
+    "falabella": {
+      "photographer": "Karri Huhtanen",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Falabella_on_pasture.jpg"
+    },
+    "criollo": {
+      "photographer": "Luciodec",
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Yeguacriolla.jpg"
+    },
+    "paint-horse": {
+      "photographer": "Karakal",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:American_Paint_Horse.JPG"
+    },
+    "morgan": {
+      "photographer": "Selena N",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Morgan_horse_at_New_England_Horse_Show.jpg"
+    },
+    "marwari": {
+      "photographer": "Virendra Kankariya",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Humayun,_Marwari_Stallion_of_Virendra_Kankariya.jpg"
+    },
+    "mongools-paard": {
+      "photographer": "Marcin Konsek",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ko%C5%84_mongolski_w_Parku_Narodowym_Gorchi-Tereld%C5%BC_10.JPG"
+    }
+  }
 }

@@ -120,7 +120,7 @@ export const copy = {
   gaits: {
     kicker: "Gangen",
     title: "Hoe een paard loopt",
-    lede: "Stap, draf en galop zijn afspraken tussen de vier hoeven. Je kunt ze horen, als je weet hoeveel tellen erin zitten.",
+    lede: "Stap, draf, galop, tölt en telgang zijn afspraken tussen de vier hoeven. Je kunt ze horen, als je weet hoeveel tellen erin zitten.",
     facing: "Het paard kijkt naar boven. Links op de tekening is zijn linkerkant.",
     order: "Boven de voorhoeven, onder de achterhoeven.",
     next: "Volgende pas",

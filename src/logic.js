@@ -184,6 +184,15 @@ export function searchGuide(site, query) {
   for (const item of site.body) {
     add({ href: "/lichaam", title: item.name, text: "", hay: item.name });
   }
+  for (const item of site.uitrusting?.items ?? []) {
+    add({ href: "/uitrusting", title: item.title, text: item.text, hay: `${item.title} ${item.text}` });
+  }
+  for (const item of site.disciplines ?? []) {
+    add({ href: "/disciplines", title: item.title, text: item.text, hay: `${item.title} ${item.text}` });
+  }
+  for (const item of site.senses ?? []) {
+    add({ href: "/lichaam", title: item.title, text: item.text, hay: `${item.title} ${item.text}` });
+  }
   const seen = new Set();
   const unique = [];
   for (const hit of hits) {
@@ -208,4 +217,16 @@ export function slugId(value) {
 export function firstUnanswered(quiz, answers) {
   const index = quiz.findIndex((item) => !answers[item.id]);
   return index === -1 ? quiz.length : index;
+}
+
+export function quizForMode(quiz, mode) {
+  if (mode === "kort") return quiz.slice(0, 10);
+  return quiz;
+}
+
+export function randomBreed(breeds, except = "") {
+  const pool = breeds.filter((breed) => breed.slug !== except);
+  const list = pool.length ? pool : breeds;
+  if (!list.length) return null;
+  return list[Math.floor(Math.random() * list.length)];
 }
