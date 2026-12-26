@@ -8,7 +8,7 @@ export const VIDEO_PATH = "/horses/weide.mp4";
 export const VIDEO_WEBM = "/horses/weide.webm";
 // Bump this when the cached shell files change. The installing worker writes
 // only this cache. The previous cache stays until the child opens the update.
-export const CACHE_NAME = "paarden-gids-shell-v8";
+export const CACHE_NAME = "paarden-gids-shell-v9";
 
 export const shellCopy = {
   offlineBanner:
@@ -285,7 +285,7 @@ export function swipeTarget(path, dx, dy, { blocked = false, edge = false } = {}
 export function swipeBlockedTarget(node) {
   if (!node || typeof node.closest !== "function") return false;
   return Boolean(
-    node.closest("input, select, textarea, video, dialog, .cmp-scroll, .chips, .body-map, .search-row, .slot"),
+    node.closest("input, select, textarea, video, dialog, .cmp-scroll, .chips, .body-map, .world-map, .search-row, .slot"),
   );
 }
 

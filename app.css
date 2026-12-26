@@ -418,6 +418,34 @@ input[type="search"], .slot select {
 .print-only { display: none; }
 .stories > li, .stories > section, #beroemd section { border-top: 1px solid var(--line); padding-top: 1.2rem; margin-top: 0.4rem; }
 
+.credit { color: var(--muted); font-size: 0.95rem; margin: 0.4rem 0 0.8rem; }
+.world-map { position: relative; margin: 0.8rem 0 1rem; }
+.world-map svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 1rem; background: #d7e4ea; }
+.world-map figcaption, .map-note { margin-top: 0.45rem; }
+.map-pins { position: absolute; inset: 0 0 auto 0; aspect-ratio: 2 / 1; }
+.map-pin {
+  position: absolute;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: -0.55rem 0 0 -0.55rem;
+  border-radius: 50%;
+  border: 2px solid var(--paper);
+  background: var(--brass);
+  padding: 0;
+}
+.map-pin::after {
+  content: "";
+  position: absolute;
+  inset: -0.7rem;
+}
+.map-pin-on, .map-pin:focus-visible { background: var(--moss); z-index: 2; box-shadow: 0 0 0 3px var(--paper); }
+.sense-grid, .gear-grid, .discipline-list { list-style: none; padding: 0; display: grid; gap: 0.8rem; }
+.sense-grid li, .gear-grid li, .discipline-list li { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 0.9rem 1rem; }
+.sense-grid h3, .gear-grid h2, .discipline-list h2 { margin: 0 0 0.35rem; font-size: 1.15rem; }
+@media (min-width: 760px) {
+  .sense-grid, .gear-grid { grid-template-columns: 1fr 1fr; }
+}
+
 .atlas {
   display: grid;
   position: relative;
@@ -1035,6 +1063,7 @@ main, .results, .filters, .atlas, .gait-board, .gait-copy {
   .glossary div { border-bottom: 1px solid #444; padding: 2mm 0; }
   .chapter { border-top: 1px solid #444; padding: 4mm 0; }
   .prose p + p { margin-top: 2.5mm; }
+  .world-map, .sense-grid, .gear-grid, .discipline-list { break-inside: avoid; }
   @page {
     margin: 16mm 16mm 18mm;
     @bottom-center {

@@ -1,4 +1,4 @@
-import { firstUnanswered, parseFilters, toggleCompare } from "./src/logic.js";
+import { firstUnanswered, parseFilters, quizForMode, randomBreed, toggleCompare } from "./src/logic.js";
 import { product } from "./src/product.js";
 import { esc, pageTitle, renderGids, renderNav, renderPage, shellStatus } from "./src/render.js";
 import {
@@ -40,6 +40,9 @@ const state = {
   bodyId: "oog",
   videoOn: false,
   quizIndex: 0,
+  quizMode: "alle",
+  gearCat: "",
+  mapPin: "",
   notice: "",
   online: true,
   videoCached: false,
@@ -356,6 +359,28 @@ function handleAction(el) {
     }
     state.quizIndex = 0;
     paint({ scroll: "top", focusKey: "vraag-titel" });
+    return;
+  }
+  if (action === "quiz-mode") {
+    state.quizMode = el.dataset.value === "kort" ? "kort" : "alle";
+    state.quizIndex = firstUnanswered(quizForMode(state.site.quiz, state.quizMode), state.answers);
+    paint({ scroll: "top", focusKey: state.quizMode === "kort" ? "quiz-kort" : "quiz-alle" });
+    return;
+  }
+  if (action === "surprise") {
+    const breed = randomBreed(state.site.breeds, state.filters.ras);
+    if (!breed) return;
+    go(`/rassen?ras=${encodeURIComponent(breed.slug)}`);
+    return;
+  }
+  if (action === "gear") {
+    state.gearCat = el.dataset.value || "";
+    paint({ scroll: "keep", focusKey: `gear-${state.gearCat || "alles"}` });
+    return;
+  }
+  if (action === "map-pin") {
+    state.mapPin = state.mapPin === el.dataset.value ? "" : el.dataset.value;
+    paint({ scroll: "keep", focusKey: `pin-${el.dataset.value}` });
   }
 }
 
@@ -740,7 +765,7 @@ async function boot() {
     applyTextSize(state.textSize);
     state.gaitId = state.site.gaits[0]?.id ?? "stap";
     state.bodyId = state.site.body[0]?.id ?? "oog";
-    state.quizIndex = firstUnanswered(state.site.quiz, state.answers);
+    state.quizIndex = firstUnanswered(quizForMode(state.site.quiz, state.quizMode), state.answers);
     dialog.innerHTML = renderGids(state.site);
   } catch {
     state.bootError = true;

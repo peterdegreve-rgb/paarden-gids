@@ -6,7 +6,7 @@
 import { product } from "./src/product.js";
 import { CACHE_NAME, VIDEO_PATH, VIDEO_WEBM, mainPhotoUrls, photoSet, shellCopy, videoRangePlan } from "./src/shell.js";
 
-const CACHE = "paarden-gids-shell-v8";
+const CACHE = "paarden-gids-shell-v9";
 if (CACHE !== CACHE_NAME) throw new Error("cache-name");
 const SHELL = [
   "/",
@@ -29,6 +29,14 @@ const SHELL = [
   "/fonts/fraunces-italic.woff2",
   "/fonts/source-sans-3.woff2",
   "/fonts/source-sans-3-italic.woff2",
+  "/rassen",
+  "/kaart",
+  "/lichaam",
+  "/gangen",
+  "/verzorging",
+  "/check",
+  "/uitrusting",
+  "/disciplines",
 ];
 
 const PHOTO_AT_ONCE = 2;

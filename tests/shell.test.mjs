@@ -61,8 +61,11 @@ function state(over = {}) {
 }
 
 test("published breed text is unchanged", () => {
-  const hash = createHash("sha256").update(JSON.stringify(site.breeds)).digest("hex");
+  const hash = createHash("sha256").update(JSON.stringify(site.breeds.slice(0, 33))).digest("hex");
   assert.equal(hash, "1ff0649bd800b3dc5a3474dfbbc38579ea299137eb1767d27574f9eb5f612888");
+  assert.equal(site.breeds.length, 44);
+  assert.equal(site.breeds[0].slug, "belgisch-trekpaard");
+  assert.equal(site.breeds[32].slug, "mustang");
 });
 
 test("the same photos also exist as compressed pictures", async () => {
@@ -81,7 +84,7 @@ test("the same photos also exist as compressed pictures", async () => {
 });
 
 test("every breed photo is already in the gids", async () => {
-  assert.equal(site.breeds.length, 33);
+  assert.equal(site.breeds.length, 44);
   for (const breed of site.breeds) {
     await access(new URL(`../horses/${breed.slug}.jpg`, import.meta.url));
     assert.ok(breed.paragraphs.length > 0);
@@ -151,8 +154,8 @@ test("pages render the published words and mark open questions", () => {
   assert.equal(home.includes("undefined"), false);
   assert.equal(home.includes("[object Object]"), false);
   const map = renderPage(state({ path: "/kaart" }));
-  assert.match(map, /Nog te vragen aan Fien/);
   assert.match(map, /België/);
+  assert.match(map, /map-pin/);
   const compare = renderPage(state({ path: "/vergelijk", compare: ["fjord", "haflinger"] }));
   assert.match(compare, /Nog te vragen aan Noa/);
   assert.match(compare, /Fjord/);
@@ -164,7 +167,7 @@ test("pages render the published words and mark open questions", () => {
   assert.match(missing, /Ras niet gevonden/);
   const saved = renderPage(state({ path: "/favorieten" }));
   assert.match(saved, /Nog niets bewaard/);
-  for (const path of ["/", "/rassen", "/kaart", "/vergelijk", "/favorieten", "/leren", "/beroepen", "/legendes", "/beroemd", "/verhalen", "/gangen", "/lichaam", "/leven", "/geschiedenis", "/verzorging", "/weetjes", "/woorden", "/check", "/nope"]) {
+  for (const path of ["/", "/rassen", "/kaart", "/vergelijk", "/favorieten", "/leren", "/beroepen", "/legendes", "/beroemd", "/verhalen", "/gangen", "/lichaam", "/leven", "/geschiedenis", "/verzorging", "/uitrusting", "/disciplines", "/weetjes", "/woorden", "/check", "/nope"]) {
     const html = renderPage(state({ path }));
     assert.equal(html.includes("undefined"), false, path);
     assert.equal(html.includes("[object Object]"), false, path);
@@ -258,7 +261,8 @@ test("open questions, titles and main buttons stay put", async () => {
   const compare = renderPage(state({ path: "/vergelijk", compare: ["fjord", "haflinger"] }));
   assert.match(rassen, /De Engelse naam van een ras staat in de gids\. De uitleg is Nederlands\. Een Engelse tekst is er nog niet\./);
   assert.match(rassen, /Toon de Engelse naam/);
-  assert.match(map, /Een wereldkaart met een stip per ras is er nog niet\./);
+  assert.match(map, /wereldkaart/);
+  assert.match(map, /map-pin/);
   assert.match(compare, /Nu passen er twee rassen naast elkaar\. Wil je er soms drie\?/);
   assert.equal((compare.match(/data-slot="/g) ?? []).length, 2);
   assert.equal(compare.includes('data-slot="2"'), false);
@@ -373,7 +377,7 @@ test("the meadow recording is cached, and no other video is added", async () => 
   assert.match(sw, /endsWith\("\.mp4"\)/);
   assert.match(sw, /VIDEO_WEBM/);
   assert.match(sw, /\.avif/);
-  assert.equal(CACHE_NAME, "paarden-gids-shell-v8");
+  assert.equal(CACHE_NAME, "paarden-gids-shell-v9");
   assert.equal(shellCopy.bootNext.includes("altijd"), false);
   assert.equal(shellCopy.swOffline.includes("altijd"), false);
   assert.match(shellCopy.bootNext, /zodra ze op de tablet staat/);
@@ -511,6 +515,48 @@ test("overlapping body dots use the nearer point, and the name chip keeps focus"
   assert.match(quiz, /data-focus-key="vraag-titel"/);
   assert.match(quiz, /tabindex="-1"/);
   assert.match(body, /width="3rem"|class="hotspot /);
+});
+
+test("new chapters, quiz modes and the random breed button render", () => {
+  const gear = renderPage(state({ path: "/uitrusting" }));
+  assert.match(gear, /Hoofdstel/);
+  assert.match(gear, /Rijhelm/);
+  assert.match(gear, /Korte ronde|Alles/);
+  const onlyHead = renderPage(state({ path: "/uitrusting", gearCat: "hoofd" }));
+  assert.match(onlyHead, /Bitloos/);
+  assert.equal(onlyHead.includes("Westernzadel"), false);
+  const disciplines = renderPage(state({ path: "/disciplines" }));
+  assert.match(disciplines, /Dressuur/);
+  assert.match(disciplines, /href="\/rassen\?ras=bwp"/);
+  assert.match(disciplines, /href="\/rassen\?ras=connemara-pony"/);
+  const gaits = renderPage(state({ path: "/gangen", gaitId: "tolt" }));
+  assert.match(gaits, /Tölt/);
+  assert.match(gaits, /Telgang/);
+  const body = renderPage(state({ path: "/lichaam" }));
+  assert.match(body, /Zintuigen-overzicht/);
+  assert.match(body, /350 graden/);
+  assert.equal((body.match(/class="hotspot/g) ?? []).length, 12);
+  assert.equal(site.body.length, 14);
+  const care = renderPage(state({ path: "/verzorging" }));
+  assert.match(care, /Poetsen stap voor stap/);
+  assert.match(care, /Hoefverzorging en de hoefsmid/);
+  assert.match(care, /Voeding, ruwvoer en water/);
+  const quiz = renderPage(state({ path: "/check", quizMode: "kort" }));
+  assert.match(quiz, /Korte ronde \(10 vragen\)/);
+  assert.match(quiz, /Vraag 1 van 10/);
+  const all = renderPage(state({ path: "/check", quizMode: "alle" }));
+  assert.match(all, /Vraag 1 van 30/);
+  const rassen = renderPage(state({ path: "/rassen" }));
+  assert.match(rassen, /Verras me/);
+  assert.equal(site.facts.length, 40);
+  assert.equal(site.glossary.length, 55);
+  assert.equal(site.quiz.length, 30);
+  assert.ok(site.learn.some((item) => item.to === "/uitrusting"));
+  assert.ok(site.learn.some((item) => item.to === "/disciplines"));
+  const detail = renderPage(state({ path: "/rassen", filters: { ...empty, ras: "marwari" } }));
+  assert.match(detail, /Virendra Kankariya/);
+  assert.match(detail, /Public domain/);
+  assert.match(detail, /commons.wikimedia.org/);
 });
 
 test("a full tablet keeps the old favourites record", () => {
